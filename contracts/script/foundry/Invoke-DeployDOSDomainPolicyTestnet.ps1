@@ -60,7 +60,8 @@ function Assert-SafeAddress {
     return $trimmed
 }
 
-if ($RpcUrl.TrimEnd("/") -ne $expectedRpcUrl) {
+$rpcUrlTrimmed = $RpcUrl.TrimEnd("/")
+if ($rpcUrlTrimmed -ne $expectedRpcUrl) {
     throw "RPC URL must be $expectedRpcUrl"
 }
 
@@ -79,9 +80,6 @@ $resolvedBeneficiary = if ([string]::IsNullOrWhiteSpace($Beneficiary)) {
 }
 [void](Assert-SafeAddress -Label "DOS_DOMAIN_VOUCHER_SIGNER" -Value $env:DOS_DOMAIN_VOUCHER_SIGNER)
 
-$env:DOS_DOMAIN_OWNER = $resolvedOwner
-$env:DOS_DOMAIN_BENEFICIARY = $resolvedBeneficiary
-
 if ($Broadcast -and (-not $Ledger) -and [string]::IsNullOrWhiteSpace($Account)) {
     throw "Specify -Ledger or -Account <keystore> when using -Broadcast (raw PRIVATE_KEY is not supported)"
 }
@@ -92,17 +90,17 @@ if ($Ledger -and (-not [string]::IsNullOrWhiteSpace($Account))) {
 $cast = Resolve-FoundryCommand -Name "cast"
 $forge = Resolve-FoundryCommand -Name "forge"
 
-$chainId = [int]((& $cast chain-id --rpc-url $RpcUrl).Trim())
+$chainId = [int]((& $cast chain-id --rpc-url $rpcUrlTrimmed).Trim())
 if ($LASTEXITCODE -ne 0 -or $chainId -ne $expectedChainId) {
     throw "RPC chain ID does not match DOS Testnet"
 }
 
-$genesis = (& $cast block 0 --rpc-url $RpcUrl --json | ConvertFrom-Json).hash.ToLowerInvariant()
+$genesis = (& $cast block 0 --rpc-url $rpcUrlTrimmed --json | ConvertFrom-Json).hash.ToLowerInvariant()
 if ($LASTEXITCODE -ne 0 -or $genesis -ne $expectedGenesisHash) {
     throw "RPC genesis hash does not match DOS Testnet"
 }
 
-$balanceOutput = & $cast balance $resolvedOwner --rpc-url $RpcUrl
+$balanceOutput = & $cast balance $resolvedOwner --rpc-url $rpcUrlTrimmed
 if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($balanceOutput)) {
     throw "Unable to read the owner balance"
 }
@@ -111,20 +109,16 @@ if ($balance -lt $minimumBalanceWei) {
     throw "Owner balance is below the 1 DOS deployment floor"
 }
 
-$signerArgs = @("--sender", $resolvedOwner)
-if ($Broadcast) {
-    if ($Ledger) {
-        $signerArgs += "--ledger"
-    } else {
-        $signerArgs += @("--account", $Account)
-    }
-}
+$previousOwnerEnv = $env:DOS_DOMAIN_OWNER
+$previousBeneficiaryEnv = $env:DOS_DOMAIN_BENEFICIARY
+$env:DOS_DOMAIN_OWNER = $resolvedOwner
+$env:DOS_DOMAIN_BENEFICIARY = $resolvedBeneficiary
 
 $contractsRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 Push-Location $contractsRoot
 try {
     & $forge script "script/foundry/DeployDOSDomainPolicyTestnet.s.sol:DeployDOSDomainPolicyTestnet" `
-        --rpc-url $RpcUrl `
+        --rpc-url $rpcUrlTrimmed `
         --sender $resolvedOwner `
         --slow
     if ($LASTEXITCODE -ne 0) {
@@ -136,8 +130,27 @@ try {
         return
     }
 
+    $signerArgs = @("--sender", $resolvedOwner)
+    if ($Ledger) {
+        $signerAddress = (& $cast wallet address --ledger).Trim().ToLowerInvariant()
+        if ($LASTEXITCODE -ne 0) {
+            throw "Unable to read Ledger wallet address"
+        }
+        $signerArgs += "--ledger"
+    } else {
+        $signerAddress = (& $cast wallet address --account $Account).Trim().ToLowerInvariant()
+        if ($LASTEXITCODE -ne 0) {
+            throw "Unable to read Foundry keystore account address"
+        }
+        $signerArgs += @("--account", $Account)
+    }
+
+    if ($signerAddress -ne $resolvedOwner.ToLowerInvariant()) {
+        throw "Signer address ($signerAddress) does not match Owner ($($resolvedOwner.ToLowerInvariant()))"
+    }
+
     & $forge script "script/foundry/DeployDOSDomainPolicyTestnet.s.sol:DeployDOSDomainPolicyTestnet" `
-        --rpc-url $RpcUrl `
+        --rpc-url $rpcUrlTrimmed `
         @signerArgs `
         --broadcast `
         --slow
@@ -148,4 +161,14 @@ try {
 }
 finally {
     Pop-Location
+    if ($null -eq $previousOwnerEnv) {
+        Remove-Item Env:DOS_DOMAIN_OWNER -ErrorAction SilentlyContinue
+    } else {
+        $env:DOS_DOMAIN_OWNER = $previousOwnerEnv
+    }
+    if ($null -eq $previousBeneficiaryEnv) {
+        Remove-Item Env:DOS_DOMAIN_BENEFICIARY -ErrorAction SilentlyContinue
+    } else {
+        $env:DOS_DOMAIN_BENEFICIARY = $previousBeneficiaryEnv
+    }
 }

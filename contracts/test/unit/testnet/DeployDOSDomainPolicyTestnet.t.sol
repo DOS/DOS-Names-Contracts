@@ -90,6 +90,43 @@ contract DeployDOSDomainPolicyTestnetTest is V2Fixture, StandardRentPriceOracleF
         deployer.preflight(CANONICAL_LEDGER_ADMIN, _config(address(0), CANONICAL_LEDGER_ADMIN));
     }
 
+    function test_preflightRejectsRetiredDeployerAsVoucherSigner() external {
+        DeployDOSDomainPolicyTestnet.DeploymentConfig memory config =
+            _config(CANONICAL_LEDGER_ADMIN, CANONICAL_LEDGER_ADMIN);
+        config.voucherSigner = RETIRED_9999;
+
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                DeployDOSDomainPolicyTestnet.RetiredAddress.selector,
+                RETIRED_9999
+            )
+        );
+        deployer.preflight(CANONICAL_LEDGER_ADMIN, config);
+    }
+
+    function test_preflightRejectsZeroVoucherSigner() external {
+        DeployDOSDomainPolicyTestnet.DeploymentConfig memory config =
+            _config(CANONICAL_LEDGER_ADMIN, CANONICAL_LEDGER_ADMIN);
+        config.voucherSigner = address(0);
+
+        vm.expectRevert(DeployDOSDomainPolicyTestnet.ZeroAddress.selector);
+        deployer.preflight(CANONICAL_LEDGER_ADMIN, config);
+    }
+
+    function test_verifyDeploymentRejectsLegacyRegistrarRetainingSingleRole() external {
+        address treasury = makeAddr("treasuryBeneficiary");
+        DeployDOSDomainPolicyTestnet.DeploymentConfig memory config =
+            _config(address(deployer), treasury);
+        vm.deal(address(deployer), 1 ether);
+        ethRegistry.grantRootRoles(REGISTRAR_ADMIN_ROLES, address(deployer));
+
+        DeployDOSDomainPolicyTestnet.Deployment memory deployment = deployer.execute(config);
+        ethRegistry.grantRootRoles(RegistryRolesLib.ROLE_REGISTRAR, address(this));
+
+        vm.expectRevert(DeployDOSDomainPolicyTestnet.PostDeployCheckFailed.selector);
+        deployer.verifyDeployment(config, deployment);
+    }
+
     function test_preflightRejectsOwnerWithoutRegistrarAdminRoles() external {
         ethRegistry.revokeRootRoles(REGISTRAR_ADMIN_ROLES, CANONICAL_LEDGER_ADMIN);
 

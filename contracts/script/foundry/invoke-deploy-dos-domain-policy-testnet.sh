@@ -10,7 +10,6 @@ EXPECTED_CHAIN_ID="3939"
 EXPECTED_GENESIS_HASH="0x36f98b2e8b3084d57efc46622a065c2a96ed51aca86ac229bce998be6b8abd2c"
 RETIRED_DEPLOYER="0x99999e454138f6be73e2be82c890bc5765749999"
 ZERO_ADDRESS="0x0000000000000000000000000000000000000000"
-MIN_BALANCE_WEI="1000000000000000000"
 
 RPC_URL="${DOS_TESTNET_RPC:-$EXPECTED_RPC_URL}"
 OWNER="${DOS_DOMAIN_OWNER:-0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD}"
@@ -18,6 +17,22 @@ BENEFICIARY="${DOS_DOMAIN_BENEFICIARY:-}"
 SIGNER_MODE=""
 KEYSTORE_ACCOUNT=""
 BROADCAST="0"
+
+if ! command -v cast &>/dev/null || ! command -v forge &>/dev/null; then
+  if [[ -d "$HOME/.foundry/bin" ]]; then
+    export PATH="$HOME/.foundry/bin:$PATH"
+  fi
+fi
+
+if ! command -v cast &>/dev/null; then
+  echo "Error: cast command not found. Please install Foundry or add it to your PATH." >&2
+  exit 1
+fi
+
+if ! command -v forge &>/dev/null; then
+  echo "Error: forge command not found. Please install Foundry or add it to your PATH." >&2
+  exit 1
+fi
 
 usage() {
   cat <<'EOF'
@@ -34,17 +49,30 @@ Options:
 EOF
 }
 
+require_value() {
+  local flag="$1"
+  local count="$2"
+  local val="${3:-}"
+  if [[ "$count" -lt 2 || -z "$val" ]]; then
+    echo "Error: $flag requires a non-empty value" >&2
+    exit 1
+  fi
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --rpc-url)
+      require_value "$1" "$#" "${2:-}"
       RPC_URL="$2"
       shift 2
       ;;
     --owner)
+      require_value "$1" "$#" "${2:-}"
       OWNER="$2"
       shift 2
       ;;
     --beneficiary)
+      require_value "$1" "$#" "${2:-}"
       BENEFICIARY="$2"
       shift 2
       ;;
@@ -61,6 +89,7 @@ while [[ $# -gt 0 ]]; do
         echo "Error: specify either --ledger or --account, not both" >&2
         exit 1
       fi
+      require_value "$1" "$#" "${2:-}"
       SIGNER_MODE="account"
       KEYSTORE_ACCOUNT="$2"
       shift 2
@@ -141,12 +170,12 @@ if [[ "$GENESIS_HASH" != "$EXPECTED_GENESIS_HASH" ]]; then
   exit 1
 fi
 
-BALANCE_WEI="$(cast balance "$OWNER" --rpc-url "$RPC_URL_TRIMMED" | awk '{print $1}')"
-python3 - "$BALANCE_WEI" "$MIN_BALANCE_WEI" <<'PY'
-import sys
-if int(sys.argv[1]) < int(sys.argv[2]):
-    raise SystemExit("Error: owner balance is below the 1 DOS deployment floor")
-PY
+# 1 DOS = 10^18 wei (19 digits, no leading zeros from `cast balance`).
+BALANCE_WEI="$(cast balance "$OWNER" --rpc-url "$RPC_URL_TRIMMED" | awk '{print $1}' | tr -d '[:space:]')"
+if [[ ! "$BALANCE_WEI" =~ ^[0-9]+$ || ${#BALANCE_WEI} -lt 19 ]]; then
+  echo "Error: owner balance ($BALANCE_WEI wei) is below the 1 DOS deployment floor" >&2
+  exit 1
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONTRACTS_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -164,11 +193,19 @@ if [[ "$BROADCAST" != "1" ]]; then
   exit 0
 fi
 
+OWNER_LOWER="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
 SIGNER_ARGS=(--sender "$OWNER")
 if [[ "$SIGNER_MODE" == "ledger" ]]; then
+  SIGNER_ADDR="$(cast wallet address --ledger | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
   SIGNER_ARGS+=(--ledger)
 else
+  SIGNER_ADDR="$(cast wallet address --account "$KEYSTORE_ACCOUNT" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
   SIGNER_ARGS+=(--account "$KEYSTORE_ACCOUNT")
+fi
+
+if [[ "$SIGNER_ADDR" != "$OWNER_LOWER" ]]; then
+  echo "Error: signer address ($SIGNER_ADDR) does not match --owner ($OWNER_LOWER)" >&2
+  exit 1
 fi
 
 forge script "script/foundry/DeployDOSDomainPolicyTestnet.s.sol:DeployDOSDomainPolicyTestnet" \

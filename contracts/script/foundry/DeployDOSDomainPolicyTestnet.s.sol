@@ -111,7 +111,7 @@ contract DeployDOSDomainPolicyTestnet is Script {
         DeploymentConfig memory config = deploymentConfig();
         preflight(msg.sender, config);
 
-        vm.startBroadcast();
+        vm.startBroadcast(config.owner);
         deployment = execute(config);
         vm.stopBroadcast();
 
@@ -243,7 +243,8 @@ contract DeployDOSDomainPolicyTestnet is Script {
             deployment.registrar.REGISTRATION_CONTROLLER() != address(deployment.policy) ||
             address(deployment.policy.registrar()) != address(deployment.registrar) ||
             !config.registry.hasRootRoles(REGISTRAR_ROLES, address(deployment.registrar)) ||
-            config.registry.hasRootRoles(REGISTRAR_ROLES, config.legacyRegistrar)
+            config.registry.hasRootRoles(RegistryRolesLib.ROLE_REGISTRAR, config.legacyRegistrar) ||
+            config.registry.hasRootRoles(RegistryRolesLib.ROLE_RENEW, config.legacyRegistrar)
         ) {
             revert PostDeployCheckFailed();
         }
