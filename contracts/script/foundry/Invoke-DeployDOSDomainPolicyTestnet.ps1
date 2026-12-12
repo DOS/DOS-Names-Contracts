@@ -1,6 +1,10 @@
 [CmdletBinding()]
 param(
     [string]$RpcUrl = "https://test.doschain.com",
+    [string]$Owner = $(if ($env:DOS_DOMAIN_OWNER) { $env:DOS_DOMAIN_OWNER } else { "0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD" }),
+    [string]$Beneficiary = $(if ($env:DOS_DOMAIN_BENEFICIARY) { $env:DOS_DOMAIN_BENEFICIARY } else { "" }),
+    [string]$Account = "",
+    [switch]$Ledger,
     [switch]$Broadcast
 )
 
@@ -10,10 +14,10 @@ $ErrorActionPreference = "Stop"
 $expectedRpcUrl = "https://test.doschain.com"
 $expectedChainId = 3939
 $expectedGenesisHash = "0x36f98b2e8b3084d57efc46622a065c2a96ed51aca86ac229bce998be6b8abd2c"
-$expectedOwner = "0x99999e454138f6be73e2be82c890bc5765749999"
+$retiredDeployer = "0x99999e454138f6be73e2be82c890bc5765749999"
+$zeroAddress = "0x0000000000000000000000000000000000000000"
 $minimumBalanceWei = [System.Numerics.BigInteger]::Parse("1000000000000000000")
 $requiredEnvironmentVariables = @(
-    "PRIVATE_KEY",
     "DOS_DOMAIN_VOUCHER_SIGNER",
     "DOS_DOMAIN_REGISTRY",
     "DOS_DOMAIN_PRICE_ORACLE",
@@ -36,6 +40,26 @@ function Resolve-FoundryCommand {
     throw "$Name was not found in PATH or the Foundry installation directory"
 }
 
+function Assert-SafeAddress {
+    param(
+        [Parameter(Mandatory)][string]$Label,
+        [Parameter(Mandatory)][string]$Value
+    )
+
+    $trimmed = $Value.Trim()
+    if ($trimmed -notmatch "^0x[0-9a-fA-F]{40}$") {
+        throw "$Label must be a 20-byte hexadecimal address"
+    }
+    $lower = $trimmed.ToLowerInvariant()
+    if ($lower -eq $zeroAddress) {
+        throw "$Label must not be the zero address"
+    }
+    if ($lower -eq $retiredDeployer) {
+        throw "$Label must not be the retired compromised deployer ($retiredDeployer)"
+    }
+    return $trimmed
+}
+
 if ($RpcUrl.TrimEnd("/") -ne $expectedRpcUrl) {
     throw "RPC URL must be $expectedRpcUrl"
 }
@@ -47,14 +71,23 @@ foreach ($name in $requiredEnvironmentVariables) {
     }
 }
 
-$privateKey = $env:PRIVATE_KEY.Trim()
-if ($privateKey -match "^[0-9a-fA-F]{64}$") {
-    $privateKey = "0x$privateKey"
+$resolvedOwner = Assert-SafeAddress -Label "Owner" -Value $Owner
+$resolvedBeneficiary = if ([string]::IsNullOrWhiteSpace($Beneficiary)) {
+    $resolvedOwner
+} else {
+    Assert-SafeAddress -Label "Beneficiary" -Value $Beneficiary
 }
-if ($privateKey -notmatch "^0x[0-9a-fA-F]{64}$") {
-    throw "PRIVATE_KEY must be a 32-byte hexadecimal value"
+[void](Assert-SafeAddress -Label "DOS_DOMAIN_VOUCHER_SIGNER" -Value $env:DOS_DOMAIN_VOUCHER_SIGNER)
+
+$env:DOS_DOMAIN_OWNER = $resolvedOwner
+$env:DOS_DOMAIN_BENEFICIARY = $resolvedBeneficiary
+
+if ($Broadcast -and (-not $Ledger) -and [string]::IsNullOrWhiteSpace($Account)) {
+    throw "Specify -Ledger or -Account <keystore> when using -Broadcast (raw PRIVATE_KEY is not supported)"
 }
-$env:PRIVATE_KEY = $privateKey
+if ($Ledger -and (-not [string]::IsNullOrWhiteSpace($Account))) {
+    throw "Specify either -Ledger or -Account, not both"
+}
 
 $cast = Resolve-FoundryCommand -Name "cast"
 $forge = Resolve-FoundryCommand -Name "forge"
@@ -69,13 +102,22 @@ if ($LASTEXITCODE -ne 0 -or $genesis -ne $expectedGenesisHash) {
     throw "RPC genesis hash does not match DOS Testnet"
 }
 
-$balanceOutput = & $cast balance $expectedOwner --rpc-url $RpcUrl
+$balanceOutput = & $cast balance $resolvedOwner --rpc-url $RpcUrl
 if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($balanceOutput)) {
-    throw "Unable to read the canonical owner balance"
+    throw "Unable to read the owner balance"
 }
 $balance = [System.Numerics.BigInteger]::Parse($balanceOutput.Trim())
 if ($balance -lt $minimumBalanceWei) {
-    throw "Canonical owner balance is below the 1 DOS deployment floor"
+    throw "Owner balance is below the 1 DOS deployment floor"
+}
+
+$signerArgs = @("--sender", $resolvedOwner)
+if ($Broadcast) {
+    if ($Ledger) {
+        $signerArgs += "--ledger"
+    } else {
+        $signerArgs += @("--account", $Account)
+    }
 }
 
 $contractsRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
@@ -83,6 +125,7 @@ Push-Location $contractsRoot
 try {
     & $forge script "script/foundry/DeployDOSDomainPolicyTestnet.s.sol:DeployDOSDomainPolicyTestnet" `
         --rpc-url $RpcUrl `
+        --sender $resolvedOwner `
         --slow
     if ($LASTEXITCODE -ne 0) {
         throw "Foundry simulation failed"
@@ -95,6 +138,7 @@ try {
 
     & $forge script "script/foundry/DeployDOSDomainPolicyTestnet.s.sol:DeployDOSDomainPolicyTestnet" `
         --rpc-url $RpcUrl `
+        @signerArgs `
         --broadcast `
         --slow
     if ($LASTEXITCODE -ne 0) {
