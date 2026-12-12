@@ -10,11 +10,15 @@ import {RegistryRolesLib} from "~src/registry/libraries/RegistryRolesLib.sol";
 import {PermissionedRegistry} from "~src/registry/PermissionedRegistry.sol";
 
 /// @title Deploy DOS ID Domain Policy on DOS Testnet
-/// @notice Replaces the public Testnet registrar role with a policy-controlled registrar.
-/// @dev Required env: PRIVATE_KEY (the testnet admin 0x99999e45; Secret Manager
-///      dos-deployer-99999e45-private-key), DOS_DOMAIN_VOUCHER_SIGNER, DOS_DOMAIN_REGISTRY,
-///      DOS_DOMAIN_PRICE_ORACLE, and DOS_DOMAIN_LEGACY_REGISTRAR.
-///      No private voucher key is read by this deployment script.
+/// @notice Deploys a fresh DosDomainPolicy + DOSPolicyRegistrar pair and rotates registrar roles
+///         away from the legacy registrar.
+/// @dev Required env: DOS_DOMAIN_VOUCHER_SIGNER, DOS_DOMAIN_REGISTRY, DOS_DOMAIN_PRICE_ORACLE,
+///      and DOS_DOMAIN_LEGACY_REGISTRAR.
+///      Optional env: DOS_DOMAIN_OWNER (defaults to CANONICAL_LEDGER_ADMIN),
+///      DOS_DOMAIN_BENEFICIARY (defaults to DOS_DOMAIN_OWNER),
+///      DOS_DOMAIN_MINIMUM_SCORE (defaults to 20), and DOS_DOMAIN_DEFAULT_RESOLVER (defaults to 0).
+///      Broadcasts using Foundry's signer flags (--ledger --sender <owner> or
+///      --account <keystore> --sender <owner>); no raw PRIVATE_KEY env var is read.
 contract DeployDOSDomainPolicyTestnet is Script {
     ////////////////////////////////////////////////////////////////////////
     // Types
@@ -31,6 +35,8 @@ contract DeployDOSDomainPolicyTestnet is Script {
         PermissionedRegistry registry;
         StandardRentPriceOracle priceOracle;
         address legacyRegistrar;
+        address owner;
+        address beneficiary;
         address voucherSigner;
         uint32 minimumScore;
         address defaultResolver;
@@ -43,11 +49,13 @@ contract DeployDOSDomainPolicyTestnet is Script {
     /// @dev Expected DOS Testnet chain ID.
     uint256 internal constant EXPECTED_CHAIN_ID = 3939;
 
-    /// @dev Testnet admin that broadcasts this deployment and owns the policy and registrar.
-    ///      The Ledger owner 0x310Bc granted it the registrar admin roles once, on testnet only
-    ///      (owner-approved 2026-10-21), so testnet operations do not need the hardware wallet.
-    ///      Mainnet keeps the Ledger owner.
-    address internal constant EXPECTED_OWNER = 0x99999e454138f6be73E2bE82c890bc5765749999;
+    /// @dev Default cold Ledger admin that holds dosRegistry registrar admin roles on DOS Testnet.
+    address internal constant CANONICAL_LEDGER_ADMIN = 0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD;
+
+    /// @dev Compromised deployer retired under DOS/DOS-Chain#90; forbidden as broadcaster, owner,
+    ///      beneficiary, or voucher signer.
+    address internal constant RETIRED_COMPROMISED_DEPLOYER =
+        0x99999e454138f6be73E2bE82c890bc5765749999;
 
     /// @dev Renewable period after a name expires.
     uint64 internal constant GRACE_PERIOD = 28 days;
@@ -88,6 +96,9 @@ contract DeployDOSDomainPolicyTestnet is Script {
     error InvalidMinimumScore(uint256 value);
     error MissingRegistrarAdmin(address owner);
     error InsufficientDeploymentBalance(uint256 actual, uint256 required);
+    error ZeroAddress();
+    error RetiredAddress(address account);
+    error PostDeployCheckFailed();
 
     ////////////////////////////////////////////////////////////////////////
     // Implementation
@@ -97,17 +108,24 @@ contract DeployDOSDomainPolicyTestnet is Script {
     /// @dev Policy subsidy funding is intentionally separate: seed it only after address verification.
     /// @return deployment The deployed policy and policy-controlled registrar.
     function run() external returns (Deployment memory deployment) {
-        uint256 privateKey = vm.envUint("PRIVATE_KEY");
         DeploymentConfig memory config = deploymentConfig();
-        preflight(vm.addr(privateKey), config);
+        preflight(msg.sender, config);
 
-        vm.startBroadcast(privateKey);
+        vm.startBroadcast(config.owner);
+        deployment = execute(config);
+        vm.stopBroadcast();
+
+        verifyDeployment(config, deployment);
+    }
+
+    /// @notice Executes the 5-step deployment and role-rotation sequence.
+    /// @dev Exposed internally/publicly for deterministic unit testing and broadcast execution.
+    function execute(DeploymentConfig memory config) public returns (Deployment memory deployment) {
         deployment.policy = deployPolicy(config);
         deployment.registrar = deployRegistrar(config, deployment.policy);
         config.registry.grantRootRoles(REGISTRAR_ROLES, address(deployment.registrar));
         config.registry.revokeRootRoles(REGISTRAR_ROLES, config.legacyRegistrar);
         deployment.policy.setRegistrar(deployment.registrar);
-        vm.stopBroadcast();
     }
 
     /// @notice Reads and validates the runtime-specific contract configuration.
@@ -117,13 +135,19 @@ contract DeployDOSDomainPolicyTestnet is Script {
             revert InvalidMinimumScore(configuredMinimumScore);
         }
 
+        address configuredOwner = vm.envOr("DOS_DOMAIN_OWNER", CANONICAL_LEDGER_ADMIN);
+        address configuredBeneficiary = vm.envOr("DOS_DOMAIN_BENEFICIARY", configuredOwner);
+
         config = DeploymentConfig({registry: PermissionedRegistry(
             vm.envAddress("DOS_DOMAIN_REGISTRY")
         ), priceOracle: StandardRentPriceOracle(vm.envAddress("DOS_DOMAIN_PRICE_ORACLE")), legacyRegistrar: vm.envAddress(
             "DOS_DOMAIN_LEGACY_REGISTRAR"
-        ), voucherSigner: vm.envAddress("DOS_DOMAIN_VOUCHER_SIGNER"), minimumScore: uint32(
-            configuredMinimumScore
-        ), defaultResolver: vm.envOr("DOS_DOMAIN_DEFAULT_RESOLVER", address(0))});
+        ), owner: configuredOwner, beneficiary: configuredBeneficiary, voucherSigner: vm.envAddress(
+            "DOS_DOMAIN_VOUCHER_SIGNER"
+        ), minimumScore: uint32(configuredMinimumScore), defaultResolver: vm.envOr(
+            "DOS_DOMAIN_DEFAULT_RESOLVER",
+            address(0)
+        )});
     }
 
     /// @notice Deploys the score-gated policy contract.
@@ -131,7 +155,7 @@ contract DeployDOSDomainPolicyTestnet is Script {
         return
             new DosDomainPolicy(
                 config.registry,
-                EXPECTED_OWNER,
+                config.owner,
                 config.voucherSigner,
                 config.minimumScore,
                 config.defaultResolver
@@ -145,9 +169,9 @@ contract DeployDOSDomainPolicyTestnet is Script {
     {
         return
             new DOSPolicyRegistrar(
-                EXPECTED_OWNER,
+                config.owner,
                 config.registry,
-                EXPECTED_OWNER,
+                config.beneficiary,
                 config.priceOracle,
                 GRACE_PERIOD,
                 MIN_COMMITMENT_AGE,
@@ -157,14 +181,34 @@ contract DeployDOSDomainPolicyTestnet is Script {
             );
     }
 
-    /// @notice Validates network, broadcaster, existing contracts, and legacy registrar roles before deployment.
-    /// @param broadcaster The address derived from the transaction private key.
+    /// @notice Validates network, broadcaster, owner/beneficiary hygiene, existing contracts, and
+    ///         legacy registrar roles before deployment.
+    /// @param broadcaster The address signing and broadcasting the deployment transactions.
     function preflight(address broadcaster, DeploymentConfig memory config) public view {
         if (block.chainid != EXPECTED_CHAIN_ID) {
             revert UnexpectedChain(block.chainid, EXPECTED_CHAIN_ID);
         }
-        if (broadcaster != EXPECTED_OWNER) {
-            revert UnexpectedOwner(broadcaster, EXPECTED_OWNER);
+        if (
+            config.owner == address(0) ||
+            config.beneficiary == address(0) ||
+            config.voucherSigner == address(0)
+        ) {
+            revert ZeroAddress();
+        }
+        if (broadcaster == RETIRED_COMPROMISED_DEPLOYER) {
+            revert RetiredAddress(broadcaster);
+        }
+        if (config.owner == RETIRED_COMPROMISED_DEPLOYER) {
+            revert RetiredAddress(config.owner);
+        }
+        if (config.beneficiary == RETIRED_COMPROMISED_DEPLOYER) {
+            revert RetiredAddress(config.beneficiary);
+        }
+        if (config.voucherSigner == RETIRED_COMPROMISED_DEPLOYER) {
+            revert RetiredAddress(config.voucherSigner);
+        }
+        if (broadcaster != config.owner) {
+            revert UnexpectedOwner(broadcaster, config.owner);
         }
         if (broadcaster.balance < MIN_DEPLOYMENT_BALANCE) {
             revert InsufficientDeploymentBalance(broadcaster.balance, MIN_DEPLOYMENT_BALANCE);
@@ -183,6 +227,26 @@ contract DeployDOSDomainPolicyTestnet is Script {
         }
         if (!config.registry.hasRootRoles(REGISTRAR_ADMIN_ROLES, broadcaster)) {
             revert MissingRegistrarAdmin(broadcaster);
+        }
+    }
+
+    /// @notice Verifies post-deployment ownership, beneficiary, controller binding, and registry roles.
+    function verifyDeployment(DeploymentConfig memory config, Deployment memory deployment)
+        public
+        view
+    {
+        if (
+            deployment.policy.owner() != config.owner ||
+            deployment.registrar.owner() != config.owner ||
+            deployment.registrar.BENEFICIARY() != config.beneficiary ||
+            deployment.registrar.BENEFICIARY() == RETIRED_COMPROMISED_DEPLOYER ||
+            deployment.registrar.REGISTRATION_CONTROLLER() != address(deployment.policy) ||
+            address(deployment.policy.registrar()) != address(deployment.registrar) ||
+            !config.registry.hasRootRoles(REGISTRAR_ROLES, address(deployment.registrar)) ||
+            config.registry.hasRootRoles(RegistryRolesLib.ROLE_REGISTRAR, config.legacyRegistrar) ||
+            config.registry.hasRootRoles(RegistryRolesLib.ROLE_RENEW, config.legacyRegistrar)
+        ) {
+            revert PostDeployCheckFailed();
         }
     }
 }
