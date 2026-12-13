@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { renderManifest, validateDeployment } from "../scripts/render-manifest.mjs";
+import {
+  renderManifest,
+  validateDeployment,
+} from "../scripts/render-manifest.mjs";
 
 const VALID_DEPLOYMENT = {
   chainId: 3939,

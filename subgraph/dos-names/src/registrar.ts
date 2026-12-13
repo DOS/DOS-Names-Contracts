@@ -41,7 +41,7 @@ function resolveDomainNode(tokenId: BigInt): string | null {
  * The registry's LabelRegistered already created the Domain + Registration entities.
  */
 export function handleNameRegisteredByRegistrar(
-  event: RegistrarNameRegisteredEvent
+  event: RegistrarNameRegisteredEvent,
 ): void {
   let label = event.params.label;
   let tokenId = event.params.tokenId;
@@ -97,7 +97,7 @@ export function handleNameRegisteredByRegistrar(
  * NameRenewed - emitted by DOSRegistrar when a name is renewed.
  */
 export function handleNameRenewedByRegistrar(
-  event: RegistrarNameRenewedEvent
+  event: RegistrarNameRenewedEvent,
 ): void {
   let label = event.params.label;
   let tokenId = event.params.tokenId;

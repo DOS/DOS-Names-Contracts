@@ -39,7 +39,7 @@ function childTokenId(registry: Address, tokenId: BigInt): string {
 function scopedTokenId(
   registry: Address,
   parentNode: string,
-  tokenId: BigInt
+  tokenId: BigInt,
 ): string {
   return registry
     .toHexString()
@@ -76,7 +76,7 @@ export function activeRegistryAncestors(registry: Address): string[] | null {
 
 export function loadRegistryChild(
   registry: Address,
-  tokenId: BigInt
+  tokenId: BigInt,
 ): RegistryChild | null {
   let token = RegistryChildToken.load(childTokenId(registry, tokenId));
   return token === null ? null : RegistryChild.load(token.child);
@@ -89,7 +89,7 @@ export function rememberRegistryChild(
   labelhash: Bytes,
   owner: Address,
   expiryDate: BigInt,
-  createdAt: BigInt
+  createdAt: BigInt,
 ): RegistryChild {
   let sourceId = registry.toHexString();
   let source = RegistrySource.load(sourceId);
@@ -138,7 +138,7 @@ export function rememberRegistryChild(
 export function moveRegistryChildToken(
   registry: Address,
   oldTokenId: BigInt,
-  newTokenId: BigInt
+  newTokenId: BigInt,
 ): RegistryChild | null {
   let oldKey = childTokenId(registry, oldTokenId);
   let oldToken = RegistryChildToken.load(oldKey);
@@ -163,7 +163,7 @@ export function materializeRegistryChild(
   parentId: string,
   registry: Address,
   child: RegistryChild,
-  event: ethereum.Event
+  event: ethereum.Event,
 ): string | null {
   if (!child.active) {
     return null;
@@ -207,7 +207,7 @@ export function materializeRegistryChild(
   }
 
   let tokenMapping = new TokenToDomain(
-    scopedTokenId(registry, parentId, child.tokenId)
+    scopedTokenId(registry, parentId, child.tokenId),
   );
   tokenMapping.domain = node;
   tokenMapping.save();
@@ -238,7 +238,7 @@ export function materializeRegistryChild(
       .concat("-")
       .concat(parentId)
       .concat("-")
-      .concat(child.id)
+      .concat(child.id),
   );
   domainEvent.blockNumber = event.block.number.toI32();
   domainEvent.transactionID = event.transaction.hash;
@@ -254,8 +254,8 @@ function childNode(parentId: string, child: RegistryChild): string {
     .keccak256(
       concat(
         changetype<ByteArray>(Bytes.fromHexString(parentId)),
-        child.labelhash
-      )
+        child.labelhash,
+      ),
     )
     .toHexString();
 }
@@ -312,7 +312,7 @@ function assertAcyclicChildList(firstChild: string | null): void {
 function retireRegistryTree(
   rootParent: string,
   rootRegistry: Address,
-  event: ethereum.Event
+  event: ethereum.Event,
 ): void {
   let parents = [rootParent];
   let registries = [rootRegistry.toHexString()];
@@ -343,8 +343,8 @@ function retireRegistryTree(
         scopedTokenId(
           Address.fromString(registryAddress as string),
           parentNode as string,
-          currentChild.tokenId
-        )
+          currentChild.tokenId,
+        ),
       );
       childId = currentChild.nextChild;
     }
@@ -378,7 +378,7 @@ export function updateSubregistry(
   parentNode: string,
   registry: Address,
   event: ethereum.Event,
-  ancestors: string[]
+  ancestors: string[],
 ): void {
   let registryAddress = registry.toHexString();
   if (registryAddress == EMPTY_ADDRESS) {
@@ -417,7 +417,7 @@ export function updateSubregistry(
         retireRegistryTree(
           currentParent as string,
           Address.fromBytes(cyclicPath.registry),
-          event
+          event,
         );
         cyclicPath.active = false;
         cyclicPath.save();
@@ -434,7 +434,7 @@ export function updateSubregistry(
       retireRegistryTree(
         currentParent as string,
         Address.fromBytes(path.registry),
-        event
+        event,
       );
       path.active = false;
       path.save();
@@ -457,12 +457,12 @@ export function updateSubregistry(
       let context = new DataSourceContext();
       context.setBytes(
         "parentNode",
-        Bytes.fromHexString(currentParent as string)
+        Bytes.fromHexString(currentParent as string),
       );
       context.setString("registryAncestors", nextAncestors.join(","));
       UserRegistryTemplate.createWithContext(
         Address.fromString(currentRegistry as string),
-        context
+        context,
       );
     }
 
@@ -477,7 +477,7 @@ export function updateSubregistry(
         currentParent as string,
         Address.fromString(currentRegistry as string),
         currentChild,
-        event
+        event,
       );
       if (
         node !== null &&

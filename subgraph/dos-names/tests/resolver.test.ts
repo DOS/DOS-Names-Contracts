@@ -42,16 +42,16 @@ function linked(recordId: i32, node: string, logIndex: i32 = 0): Linked {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "recordId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId)),
     ),
     new ethereum.EventParam(
       "node",
-      ethereum.Value.fromFixedBytes(Bytes.fromHexString(node))
+      ethereum.Value.fromFixedBytes(Bytes.fromHexString(node)),
     ),
     new ethereum.EventParam("name", ethereum.Value.fromBytes(Bytes.empty())),
   ];
@@ -62,7 +62,7 @@ function addressUpdated(
   recordId: i32,
   coinType: BigInt,
   addressHex: string,
-  logIndex: i32 = 1
+  logIndex: i32 = 1,
 ): AddressUpdated {
   let mock = newMockEvent();
   mock.address = Address.fromString(RESOLVER);
@@ -75,20 +75,20 @@ function addressUpdated(
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "recordId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId)),
     ),
     new ethereum.EventParam(
       "coinType",
-      ethereum.Value.fromUnsignedBigInt(coinType)
+      ethereum.Value.fromUnsignedBigInt(coinType),
     ),
     new ethereum.EventParam(
       "addressBytes",
-      ethereum.Value.fromBytes(Bytes.fromHexString(addressHex))
+      ethereum.Value.fromBytes(Bytes.fromHexString(addressHex)),
     ),
   ];
   return event;
@@ -106,18 +106,18 @@ function textUpdated(recordId: i32, logIndex: i32 = 2): TextUpdated {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "recordId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId)),
     ),
     new ethereum.EventParam("keyHash", ethereum.Value.fromString("url")),
     new ethereum.EventParam("key", ethereum.Value.fromString("url")),
     new ethereum.EventParam(
       "value",
-      ethereum.Value.fromString("https://doschain.com")
+      ethereum.Value.fromString("https://doschain.com"),
     ),
   ];
   return event;
@@ -135,16 +135,16 @@ function nameUpdated(recordId: i32, logIndex: i32 = 3): NameUpdated {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "recordId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId)),
     ),
     new ethereum.EventParam(
       "primaryName",
-      ethereum.Value.fromString("alice.dos")
+      ethereum.Value.fromString("alice.dos"),
     ),
   ];
   return event;
@@ -162,12 +162,12 @@ function cleared(recordId: i32, logIndex: i32 = 4): Cleared {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "recordId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId)),
     ),
   ];
   return event;
@@ -210,12 +210,12 @@ test("cleared and unlink reset cached resolver fields", () => {
 
   let resolverId = RESOLVER.concat("-").concat(NODE);
   assert.assertNull(
-    Resolver.load(resolverId) !== null ? Resolver.load(resolverId)!.addr : null
+    Resolver.load(resolverId) !== null ? Resolver.load(resolverId)!.addr : null,
   );
 
   handleAddressUpdated(addressUpdated(1, BigInt.fromI32(60), OWNER, 3));
   handleLinked(linked(0, NODE, 4));
   assert.assertNull(
-    Resolver.load(resolverId) !== null ? Resolver.load(resolverId)!.addr : null
+    Resolver.load(resolverId) !== null ? Resolver.load(resolverId)!.addr : null,
   );
 });

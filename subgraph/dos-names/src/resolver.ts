@@ -85,7 +85,7 @@ function clearResolverState(nodeHex: string, address: Address): void {
 function removeNodeFromRecord(
   address: Address,
   recordId: BigInt,
-  nodeHex: string
+  nodeHex: string,
 ): void {
   let recordEntity = ResolverRecord.load(createRecordID(address, recordId));
   if (recordEntity === null) {
@@ -115,6 +115,7 @@ export function handleLinked(event: LinkedEvent): void {
       !previousRecordId.equals(newRecordId)
     ) {
       removeNodeFromRecord(event.address, previousRecordId, nodeHex);
+      clearResolverState(nodeHex, event.address);
     }
   } else {
     link = new ResolverNodeLink(linkId);
@@ -152,7 +153,7 @@ export function handleLinked(event: LinkedEvent): void {
 
 export function handleCleared(event: ClearedEvent): void {
   let recordEntity = ResolverRecord.load(
-    createRecordID(event.address, event.params.recordId)
+    createRecordID(event.address, event.params.recordId),
   );
   if (recordEntity === null) {
     return;
@@ -165,7 +166,7 @@ export function handleCleared(event: ClearedEvent): void {
 
 export function handleAddressUpdated(event: AddressUpdatedEvent): void {
   let recordEntity = ResolverRecord.load(
-    createRecordID(event.address, event.params.recordId)
+    createRecordID(event.address, event.params.recordId),
   );
   if (recordEntity === null) {
     return;
@@ -224,7 +225,11 @@ export function handleAddressUpdated(event: AddressUpdatedEvent): void {
 
     resolver.save();
 
-    let multiEvent = new MulticoinAddrChanged(createEventID(event, i));
+    let multiEventId =
+      isEthCoin && ethAddressHex !== null
+        ? createEventID(event, i).concat("-multi")
+        : createEventID(event, i);
+    let multiEvent = new MulticoinAddrChanged(multiEventId);
     multiEvent.resolver = resolver.id;
     multiEvent.blockNumber = event.block.number.toI32();
     multiEvent.transactionID = event.transaction.hash;
@@ -236,7 +241,7 @@ export function handleAddressUpdated(event: AddressUpdatedEvent): void {
 
 export function handleTextUpdated(event: TextUpdatedEvent): void {
   let recordEntity = ResolverRecord.load(
-    createRecordID(event.address, event.params.recordId)
+    createRecordID(event.address, event.params.recordId),
   );
   if (recordEntity === null) {
     return;
@@ -271,7 +276,7 @@ export function handleTextUpdated(event: TextUpdatedEvent): void {
 
 export function handleContentHashUpdated(event: ContenthashUpdatedEvent): void {
   let recordEntity = ResolverRecord.load(
-    createRecordID(event.address, event.params.recordId)
+    createRecordID(event.address, event.params.recordId),
   );
   if (recordEntity === null) {
     return;
@@ -297,7 +302,7 @@ export function handleNameUpdated(event: NameUpdatedEvent): void {
   if (event.params.primaryName.indexOf("\u0000") != -1) return;
 
   let recordEntity = ResolverRecord.load(
-    createRecordID(event.address, event.params.recordId)
+    createRecordID(event.address, event.params.recordId),
   );
   if (recordEntity === null) {
     return;
@@ -320,7 +325,7 @@ export function handleNameUpdated(event: NameUpdatedEvent): void {
 
 export function handleABIUpdated(event: ABIUpdatedEvent): void {
   let recordEntity = ResolverRecord.load(
-    createRecordID(event.address, event.params.recordId)
+    createRecordID(event.address, event.params.recordId),
   );
   if (recordEntity === null) {
     return;
@@ -343,7 +348,7 @@ export function handleABIUpdated(event: ABIUpdatedEvent): void {
 
 export function handleInterfaceUpdated(event: InterfaceUpdatedEvent): void {
   let recordEntity = ResolverRecord.load(
-    createRecordID(event.address, event.params.recordId)
+    createRecordID(event.address, event.params.recordId),
   );
   if (recordEntity === null) {
     return;

@@ -35,29 +35,29 @@ function registryRegistration(tokenId: i32): RegistryLabelRegistered {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "labelHash",
-      ethereum.Value.fromFixedBytes(Bytes.fromHexString(LABEL_HASH))
+      ethereum.Value.fromFixedBytes(Bytes.fromHexString(LABEL_HASH)),
     ),
     new ethereum.EventParam("label", ethereum.Value.fromString("alice")),
     new ethereum.EventParam(
       "owner",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "expiry",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_000_000_000))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_000_000_000)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
@@ -74,45 +74,45 @@ function registrarRegistration(tokenId: i32): RegistrarNameRegistered {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam("label", ethereum.Value.fromString("alice")),
     new ethereum.EventParam(
       "owner",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "subregistry",
-      ethereum.Value.fromAddress(Address.fromString(ZERO_ADDRESS))
+      ethereum.Value.fromAddress(Address.fromString(ZERO_ADDRESS)),
     ),
     new ethereum.EventParam(
       "resolver",
-      ethereum.Value.fromAddress(Address.fromString(ZERO_ADDRESS))
+      ethereum.Value.fromAddress(Address.fromString(ZERO_ADDRESS)),
     ),
     new ethereum.EventParam(
       "duration",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(31_536_000))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(31_536_000)),
     ),
     new ethereum.EventParam(
       "paymentToken",
-      ethereum.Value.fromAddress(Address.fromString(ZERO_ADDRESS))
+      ethereum.Value.fromAddress(Address.fromString(ZERO_ADDRESS)),
     ),
     new ethereum.EventParam(
       "referrer",
-      ethereum.Value.fromFixedBytes(Bytes.fromHexString(ZERO_BYTES32))
+      ethereum.Value.fromFixedBytes(Bytes.fromHexString(ZERO_BYTES32)),
     ),
     new ethereum.EventParam(
       "base",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(10))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(10)),
     ),
     new ethereum.EventParam(
       "premium",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2)),
     ),
   ];
   return event;
@@ -129,33 +129,33 @@ function registrarRenewal(tokenId: i32): RegistrarNameRenewed {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam("label", ethereum.Value.fromString("alice")),
     new ethereum.EventParam(
       "duration",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(31_536_000))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(31_536_000)),
     ),
     new ethereum.EventParam(
       "newExpiry",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_100_000_000))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_100_000_000)),
     ),
     new ethereum.EventParam(
       "paymentToken",
-      ethereum.Value.fromAddress(Address.fromString(ZERO_ADDRESS))
+      ethereum.Value.fromAddress(Address.fromString(ZERO_ADDRESS)),
     ),
     new ethereum.EventParam(
       "referrer",
-      ethereum.Value.fromFixedBytes(Bytes.fromHexString(ZERO_BYTES32))
+      ethereum.Value.fromFixedBytes(Bytes.fromHexString(ZERO_BYTES32)),
     ),
     new ethereum.EventParam(
       "amount",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(7))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(7)),
     ),
   ];
   return event;
