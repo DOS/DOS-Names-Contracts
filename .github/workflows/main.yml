@@ -138,7 +138,12 @@ jobs:
           bun-version-file: ".bun-version"
 
       - name: Release coverage report
-        run: cd contracts && bun run coverage:notify
+        run: |
+          if [ -z "$CC_TOKEN" ]; then
+            echo "CODECOV_TOKEN is not configured; skipping coverage notify."
+            exit 0
+          fi
+          cd contracts && bun run coverage:notify
         env:
           CC_TOKEN: ${{ secrets.CODECOV_TOKEN }}
           CC_GIT_SERVICE: github

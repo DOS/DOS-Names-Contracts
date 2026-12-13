@@ -113,7 +113,12 @@ contract DeployDOSMainnetTest is Test {
         vm.expectRevert(
             abi.encodeWithSelector(DeployDOSTestnet.RetiredAddress.selector, RETIRED_9999)
         );
-        deployer.preflightMainnet(RETIRED_9999, PROTOCOL_OWNER, PROTOCOL_OWNER, address(paymentToken));
+        deployer.preflightMainnet(
+            RETIRED_9999,
+            PROTOCOL_OWNER,
+            PROTOCOL_OWNER,
+            address(paymentToken)
+        );
     }
 
     function test_preflightRejectsZeroBroadcaster() external {
@@ -139,12 +144,7 @@ contract DeployDOSMainnetTest is Test {
                 PROTOCOL_OWNER
             )
         );
-        deployer.preflightMainnet(
-            PROTOCOL_OWNER,
-            wrongOwner,
-            PROTOCOL_OWNER,
-            address(paymentToken)
-        );
+        deployer.preflightMainnet(PROTOCOL_OWNER, wrongOwner, PROTOCOL_OWNER, address(paymentToken));
     }
 
     function test_preflightRejectsWrongBeneficiary() external {

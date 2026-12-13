@@ -194,12 +194,7 @@ contract DeployDOSTestnet is DeployDOS {
         deployment.dosRegistrar.transferOwnership(owner);
     }
 
-    function _handoffTld(
-        PermissionedRegistry registry,
-        address,
-        address owner,
-        string memory label
-    )
+    function _handoffTld(PermissionedRegistry registry, address, address owner, string memory label)
         internal
     {
         uint256 tokenId = registry.getTokenId(LibLabel.id(label));
