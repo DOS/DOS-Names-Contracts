@@ -14,6 +14,7 @@ import {LibLabel} from "../utils/LibLabel.sol";
 
 import {IDosDomainPolicy} from "./interfaces/IDosDomainPolicy.sol";
 import {IETHRegistrar} from "./interfaces/IETHRegistrar.sol";
+import {RenewData} from "./interfaces/IETHRenewer.sol";
 
 /// @dev Interface selector: `0x210b5bd2`
 interface IDOSPolicyRegistrar is IETHRegistrar {
@@ -263,7 +264,10 @@ contract DosDomainPolicy is IDosDomainPolicy, EIP712, Ownable, Pausable, Reentra
         uint256 price = _priceAndCheckCap(label, voucher);
         voucher.paymentToken.safeTransferFrom(_msgSender(), address(this), price);
         _approveRegistrar(voucher.paymentToken, price);
-        registrar.renew(label, voucher.duration, voucher.paymentToken, bytes32(0));
+        registrar.renew(
+            RenewData({label: label, duration: voucher.duration, referrer: bytes32(0)}),
+            voucher.paymentToken
+        );
 
         usedNonces[voucher.nonce] = true;
         labelEverClaimed[voucher.labelhash] = true;

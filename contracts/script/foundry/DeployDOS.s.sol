@@ -18,6 +18,7 @@ import {
     StandardRentPriceOracle
 } from "~src/registrar/StandardRentPriceOracle.sol";
 import {IRegistry} from "~src/registry/interfaces/IRegistry.sol";
+import {IRegistryURIRenderer} from "~src/registry/interfaces/IRegistryURIRenderer.sol";
 import {PermissionedRegistry} from "~src/registry/PermissionedRegistry.sol";
 import {RegistryRolesLib} from "~src/registry/libraries/RegistryRolesLib.sol";
 import {L2ReverseRegistrar} from "~src/reverse-registrar/L2ReverseRegistrar.sol";
@@ -25,6 +26,7 @@ import {PermissionedResolver} from "~src/resolver/PermissionedResolver.sol";
 import {UserRegistry} from "~src/registry/UserRegistry.sol";
 import {ContractNamer} from "~src/utils/ContractNamer.sol";
 import {LabelStore} from "~src/utils/LabelStore.sol";
+import {PermissionedAddressSet} from "~src/utils/PermissionedAddressSet.sol";
 import {UniversalResolverV2} from "~src/universalResolver/UniversalResolverV2.sol";
 
 /// @title Deploy DOS Name Service
@@ -58,6 +60,7 @@ contract DeployDOS is Script, ERC1155Holder {
         StandardRentPriceOracle priceOracle;
         DOSRegistrar dosRegistrar;
         PermissionedResolver permissionedResolverImplementation;
+        PermissionedAddressSet registryUpgradeSet;
         UserRegistry userRegistryImplementation;
         GatewayProvider gatewayProvider;
         UniversalResolverV2 universalResolver;
@@ -153,7 +156,14 @@ contract DeployDOS is Script, ERC1155Holder {
         );
 
         deployment.permissionedResolverImplementation = new PermissionedResolver(owner);
-        deployment.userRegistryImplementation = new UserRegistry(deployment.labelStore, owner);
+        deployment.registryUpgradeSet = new PermissionedAddressSet(owner);
+        deployment.userRegistryImplementation = new UserRegistry(
+            deployment.labelStore,
+            owner,
+            deployment.registryUpgradeSet,
+            new address[](0),
+            IRegistryURIRenderer(address(0))
+        );
 
         string[] memory gateways = new string[](0);
         deployment.gatewayProvider = new GatewayProvider(owner, gateways);

@@ -11,12 +11,10 @@ import {DeployDOSTestnet} from "./DeployDOSTestnet.s.sol";
 /// @notice Deploys the complete `.dos` ENSv2 stack against the canonical WDOS contract.
 contract DeployDOSMainnet is DeployDOSTestnet {
     uint256 internal constant MAINNET_CHAIN_ID = 7979;
-    address internal constant MAINNET_DEPLOYER = 0x99999e454138f6be73E2bE82c890bc5765749999;
     address internal constant MAINNET_OWNER = 0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD;
     uint8 internal constant MAINNET_WDOS_DECIMALS = 18;
 
     error MainnetUnexpectedChain(uint256 actual, uint256 expected);
-    error MainnetUnexpectedDeployer(address actual, address expected);
     error MainnetUnexpectedOwner(address actual, address expected);
     error MainnetUnexpectedBeneficiary(address actual, address expected);
     error MainnetInsufficientDeploymentBalance(uint256 actual, uint256 required);
@@ -29,16 +27,16 @@ contract DeployDOSMainnet is DeployDOSTestnet {
         DeployDOS.Deployment names;
     }
 
-    /// @notice Broadcasts the canonical Mainnet deployment using environment configuration.
-    /// @dev Required env: `PRIVATE_KEY`, `OWNER`. Optional env: `BENEFICIARY`.
+    /// @notice Broadcasts the canonical Mainnet deployment using Foundry signer flags (`--ledger` or `--account`).
+    /// @dev Optional env: `OWNER` (defaults to `MAINNET_OWNER`), `BENEFICIARY` (defaults to `OWNER`).
+    ///      No raw `PRIVATE_KEY` env var is read.
     function run() external override returns (Deployment memory deployment) {
-        uint256 privateKey = vm.envUint("PRIVATE_KEY");
-        address owner = vm.envAddress("OWNER");
+        address owner = vm.envOr("OWNER", MAINNET_OWNER);
         address beneficiary = vm.envOr("BENEFICIARY", owner);
-        address broadcaster = vm.addr(privateKey);
+        address broadcaster = msg.sender;
 
         preflightMainnet(broadcaster, owner, beneficiary, DEFAULT_WDOS);
-        vm.startBroadcast(privateKey);
+        vm.startBroadcast(broadcaster);
         MainnetDeployment memory mainnetDeployment =
             deployMainnet(broadcaster, owner, beneficiary, IERC20(DEFAULT_WDOS), block.chainid);
         vm.stopBroadcast();
@@ -59,8 +57,22 @@ contract DeployDOSMainnet is DeployDOSTestnet {
         if (block.chainid != MAINNET_CHAIN_ID) {
             revert MainnetUnexpectedChain(block.chainid, MAINNET_CHAIN_ID);
         }
-        if (broadcaster != MAINNET_DEPLOYER) {
-            revert MainnetUnexpectedDeployer(broadcaster, MAINNET_DEPLOYER);
+        if (
+            broadcaster == address(0) ||
+            owner == address(0) ||
+            beneficiary == address(0) ||
+            paymentToken == address(0)
+        ) {
+            revert ZeroAddress();
+        }
+        if (broadcaster == RETIRED_COMPROMISED_DEPLOYER) {
+            revert RetiredAddress(broadcaster);
+        }
+        if (owner == RETIRED_COMPROMISED_DEPLOYER) {
+            revert RetiredAddress(owner);
+        }
+        if (beneficiary == RETIRED_COMPROMISED_DEPLOYER) {
+            revert RetiredAddress(beneficiary);
         }
         if (owner != MAINNET_OWNER) {
             revert MainnetUnexpectedOwner(owner, MAINNET_OWNER);

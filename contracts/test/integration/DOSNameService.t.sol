@@ -5,8 +5,10 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IAddressResolver} from "@ens/contracts/resolvers/profiles/IAddressResolver.sol";
 import {NameCoder} from "@ens/contracts/utils/NameCoder.sol";
 
+import {Grant} from "~src/access-control/interfaces/IEACGrantInitializable.sol";
 import {EACBaseRolesLib} from "~src/access-control/libraries/EACBaseRolesLib.sol";
 import {DOSRegistrar} from "~src/registrar/DOSRegistrar.sol";
+import {RenewData} from "~src/registrar/interfaces/IETHRenewer.sol";
 import {IRegistry} from "~src/registry/interfaces/IRegistry.sol";
 import {IPermissionedRegistry} from "~src/registry/interfaces/IPermissionedRegistry.sol";
 import {PermissionedRegistry} from "~src/registry/PermissionedRegistry.sol";
@@ -98,7 +100,10 @@ contract DOSNameServiceTest is V2Fixture, StandardRentPriceOracleFixture {
 
         uint64 expiry = state.expiry;
         vm.prank(registrant);
-        dosRegistrar.renew(label, duration, IERC20(paymentToken), bytes32(0));
+        dosRegistrar.renew(
+            RenewData({label: label, duration: duration, referrer: bytes32(0)}),
+            IERC20(paymentToken)
+        );
         assertEq(dosRegistry.getExpiry(tokenId), expiry + duration);
     }
 
@@ -166,6 +171,8 @@ contract DOSNameServiceTest is V2Fixture, StandardRentPriceOracleFixture {
         DeployDOS.Deployment memory deployment =
             deployer.deploy(address(deployer), beneficiary, IERC20(tokenIdentity), DOS_CHAIN_ID);
 
+        Grant[] memory grants = new Grant[](1);
+        grants[0] = Grant({account: registrant, roleBitmap: EACBaseRolesLib.ALL_ROLES});
         bytes[] memory setters = new bytes[](0);
         vm.prank(registrant);
         PermissionedResolver resolver =
@@ -173,10 +180,7 @@ contract DOSNameServiceTest is V2Fixture, StandardRentPriceOracleFixture {
                 deployment.verifiableFactory.deployProxy(
                     address(deployment.permissionedResolverImplementation),
                     1,
-                    abi.encodeCall(
-                        PermissionedResolver.initialize,
-                        (registrant, EACBaseRolesLib.ALL_ROLES, setters)
-                    )
+                    abi.encodeCall(PermissionedResolver.initialize, (grants, setters))
                 )
             );
 
@@ -214,7 +218,7 @@ contract DOSNameServiceTest is V2Fixture, StandardRentPriceOracleFixture {
         bytes memory dnsName = NameCoder.encode("resolved.dos");
         bytes32 node = NameCoder.namehash(dnsName, 0);
         vm.prank(registrant);
-        resolver.setAddr(node, DOS_COIN_TYPE, abi.encodePacked(registrant));
+        resolver.setAddress(dnsName, DOS_COIN_TYPE, abi.encodePacked(registrant));
         vm.prank(registrant);
         deployment.reverseRegistrar.setName("resolved.dos");
 

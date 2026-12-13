@@ -73,8 +73,8 @@ dataSources:
         - event: NameRenewed(indexed uint256,string,uint64,uint64,address,indexed bytes32,uint256)
           handler: handleNameRenewedByRegistrar
 
-  # PermissionedResolver proxy - resolver events
-  # Emits: AddrChanged, AddressChanged, TextChanged, ContenthashChanged, etc.
+  # PermissionedResolver proxy - v2.0.2 IRecordResolver events
+  # Emits: Linked, Cleared, AddressUpdated, TextUpdated, ContenthashUpdated, NameUpdated, ABIUpdated, InterfaceUpdated
   - kind: ethereum/contract
     name: Resolver
     network: __NETWORK__
@@ -89,30 +89,35 @@ dataSources:
       file: ./src/resolver.ts
       entities:
         - Resolver
+        - ResolverRecord
+        - ResolverNodeLink
         - AddrChanged
         - MulticoinAddrChanged
         - TextChanged
         - ContenthashChanged
+        - NameChanged
+        - AbiChanged
+        - InterfaceChanged
       abis:
         - name: PermissionedResolver
           file: ./abis/PermissionedResolver.json
       eventHandlers:
-        - event: AddrChanged(indexed bytes32,address)
-          handler: handleAddrChanged
-        - event: AddressChanged(indexed bytes32,uint256,bytes)
-          handler: handleMulticoinAddrChanged
-        - event: TextChanged(indexed bytes32,indexed string,string,string)
-          handler: handleTextChanged
-        - event: ContenthashChanged(indexed bytes32,bytes)
-          handler: handleContentHashChanged
-        - event: NameChanged(indexed bytes32,string)
-          handler: handleNameChanged
-        - event: ABIChanged(indexed bytes32,indexed uint256)
-          handler: handleABIChanged
-        - event: PubkeyChanged(indexed bytes32,bytes32,bytes32)
-          handler: handlePubkeyChanged
-        - event: VersionChanged(indexed bytes32,uint64)
-          handler: handleVersionChanged
+        - event: Linked(indexed uint256,indexed bytes32,bytes)
+          handler: handleLinked
+        - event: Cleared(indexed uint256)
+          handler: handleCleared
+        - event: AddressUpdated(indexed uint256,uint256,bytes)
+          handler: handleAddressUpdated
+        - event: TextUpdated(indexed uint256,indexed string,string,string)
+          handler: handleTextUpdated
+        - event: ContenthashUpdated(indexed uint256,bytes)
+          handler: handleContentHashUpdated
+        - event: NameUpdated(indexed uint256,string)
+          handler: handleNameUpdated
+        - event: ABIUpdated(indexed uint256,indexed uint256)
+          handler: handleABIUpdated
+        - event: InterfaceUpdated(indexed uint256,indexed bytes4,address)
+          handler: handleInterfaceUpdated
 
 templates:
   - kind: ethereum/contract
@@ -166,30 +171,35 @@ templates:
       file: ./src/resolver.ts
       entities:
         - Resolver
+        - ResolverRecord
+        - ResolverNodeLink
         - AddrChanged
         - MulticoinAddrChanged
         - TextChanged
         - ContenthashChanged
+        - NameChanged
+        - AbiChanged
+        - InterfaceChanged
       abis:
         - name: PermissionedResolver
           file: ./abis/PermissionedResolver.json
       eventHandlers:
-        - event: AddrChanged(indexed bytes32,address)
-          handler: handleAddrChanged
-        - event: AddressChanged(indexed bytes32,uint256,bytes)
-          handler: handleMulticoinAddrChanged
-        - event: TextChanged(indexed bytes32,indexed string,string,string)
-          handler: handleTextChanged
-        - event: ContenthashChanged(indexed bytes32,bytes)
-          handler: handleContentHashChanged
-        - event: NameChanged(indexed bytes32,string)
-          handler: handleNameChanged
-        - event: ABIChanged(indexed bytes32,indexed uint256)
-          handler: handleABIChanged
-        - event: PubkeyChanged(indexed bytes32,bytes32,bytes32)
-          handler: handlePubkeyChanged
-        - event: VersionChanged(indexed bytes32,uint64)
-          handler: handleVersionChanged
+        - event: Linked(indexed uint256,indexed bytes32,bytes)
+          handler: handleLinked
+        - event: Cleared(indexed uint256)
+          handler: handleCleared
+        - event: AddressUpdated(indexed uint256,uint256,bytes)
+          handler: handleAddressUpdated
+        - event: TextUpdated(indexed uint256,indexed string,string,string)
+          handler: handleTextUpdated
+        - event: ContenthashUpdated(indexed uint256,bytes)
+          handler: handleContentHashUpdated
+        - event: NameUpdated(indexed uint256,string)
+          handler: handleNameUpdated
+        - event: ABIUpdated(indexed uint256,indexed uint256)
+          handler: handleABIUpdated
+        - event: InterfaceUpdated(indexed uint256,indexed bytes4,address)
+          handler: handleInterfaceUpdated
 
   # Registrars are discovered from PermissionedRegistry.LabelRegistered.sender.
   # Registry emits that event before the registrar's NameRegistered event, so the
