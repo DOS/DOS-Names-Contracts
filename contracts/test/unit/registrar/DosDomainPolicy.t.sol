@@ -6,6 +6,7 @@ import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {DosDomainPolicy} from "~src/registrar/DosDomainPolicy.sol";
 import {DOSPolicyRegistrar} from "~src/registrar/DOSPolicyRegistrar.sol";
 import {IDosDomainPolicy} from "~src/registrar/interfaces/IDosDomainPolicy.sol";
+import {RenewData} from "~src/registrar/interfaces/IETHRenewer.sol";
 import {IRegistry} from "~src/registry/interfaces/IRegistry.sol";
 import {IPermissionedRegistry} from "~src/registry/interfaces/IPermissionedRegistry.sol";
 import {RegistryRolesLib} from "~src/registry/libraries/RegistryRolesLib.sol";
@@ -425,7 +426,38 @@ contract DosDomainPolicyTest is MigrationControllerFixture, StandardRentPriceOra
                 address(policy)
             )
         );
-        registrar.renew("alice", CLAIM_DURATION, tokenUSDC, bytes32(0));
+        registrar.renew(
+            RenewData({label: "alice", duration: CLAIM_DURATION, referrer: bytes32(0)}),
+            tokenUSDC
+        );
+    }
+
+    function test_registrarRejectsDirectBatchRenewal() external {
+        _claim("alice", wallet, 1);
+
+        RenewData[] memory rds = new RenewData[](1);
+        rds[0] = RenewData({label: "alice", duration: CLAIM_DURATION, referrer: bytes32(0)});
+
+        vm.prank(wallet);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                DOSPolicyRegistrar.UnauthorizedRegistrationController.selector,
+                wallet,
+                address(policy)
+            )
+        );
+        registrar.renewBatch(rds, tokenUSDC);
+
+        address attacker = makeAddr("attacker");
+        vm.prank(attacker);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                DOSPolicyRegistrar.UnauthorizedRegistrationController.selector,
+                attacker,
+                address(policy)
+            )
+        );
+        registrar.renewBatch(rds, tokenUSDC);
     }
 
     function test_registryRejectsRegistrationOutsidePolicyRegistrar() external {

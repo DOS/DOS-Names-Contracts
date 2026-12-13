@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity >=0.8.13;
+pragma solidity 0.8.25;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
@@ -8,7 +8,7 @@ import {IRegistry} from "../registry/interfaces/IRegistry.sol";
 
 import {AbstractETHRegistrar} from "./AbstractETHRegistrar.sol";
 import {ETHRegistrar} from "./ETHRegistrar.sol";
-import {IETHRenewer} from "./interfaces/IETHRenewer.sol";
+import {IETHRenewer, RenewData} from "./interfaces/IETHRenewer.sol";
 import {IRentPriceOracle} from "./interfaces/IRentPriceOracle.sol";
 
 /// @notice DOS Chain registrar that can only be operated through one policy controller.
@@ -19,7 +19,7 @@ contract DOSPolicyRegistrar is ETHRegistrar {
     // Immutables
     ////////////////////////////////////////////////////////////////////////
 
-    /// @notice Policy contract allowed to invoke `register` and `renew`.
+    /// @notice Policy contract allowed to invoke `register`, `renew`, and `renewBatch`.
     address public immutable REGISTRATION_CONTROLLER;
 
     ////////////////////////////////////////////////////////////////////////
@@ -108,11 +108,20 @@ contract DOSPolicyRegistrar is ETHRegistrar {
     }
 
     /// @inheritdoc IETHRenewer
-    function renew(string calldata label, uint64 duration, IERC20 paymentToken, bytes32 referrer)
-        external
+    function renew(RenewData calldata rd, IERC20 paymentToken)
+        public
         override(AbstractETHRegistrar, IETHRenewer)
         onlyRegistrationController
     {
-        _renew(label, duration, paymentToken, referrer);
+        super.renew(rd, paymentToken);
+    }
+
+    /// @inheritdoc IETHRenewer
+    function renewBatch(RenewData[] calldata rds, IERC20 paymentToken)
+        public
+        override(AbstractETHRegistrar, IETHRenewer)
+        onlyRegistrationController
+    {
+        super.renewBatch(rds, paymentToken);
     }
 }

@@ -5,11 +5,13 @@ import {Test} from "forge-std/Test.sol";
 import {Vm} from "forge-std/Vm.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IAddrResolver} from "@ens/contracts/resolvers/profiles/IAddrResolver.sol";
 import {NameCoder} from "@ens/contracts/utils/NameCoder.sol";
 
 import {DeployDOSTestnet} from "../../../script/foundry/DeployDOSTestnet.s.sol";
 
 import {DOSRegistrar} from "~src/registrar/DOSRegistrar.sol";
+import {RenewData} from "~src/registrar/interfaces/IETHRenewer.sol";
 import {IRegistry} from "~src/registry/interfaces/IRegistry.sol";
 import {PermissionedResolver} from "~src/resolver/PermissionedResolver.sol";
 import {LibLabel} from "~src/utils/LibLabel.sol";
@@ -20,10 +22,10 @@ contract WrappedDOSTest is Test {
         keccak256("LabelRegistered(uint256,bytes32,string,address,uint64,address)");
     bytes32 internal constant RESOLVER_UPDATED_TOPIC =
         keccak256("ResolverUpdated(uint256,address,address)");
-    bytes32 internal constant ADDR_CHANGED_TOPIC = keccak256("AddrChanged(bytes32,address)");
-    bytes32 internal constant ADDRESS_CHANGED_TOPIC =
-        keccak256("AddressChanged(bytes32,uint256,bytes)");
-    address internal constant TESTNET_DEPLOYER = 0x99999e454138f6be73E2bE82c890bc5765749999;
+    bytes32 internal constant LINKED_TOPIC = keccak256("Linked(uint256,bytes32,bytes)");
+    bytes32 internal constant ADDRESS_UPDATED_TOPIC =
+        keccak256("AddressUpdated(uint256,uint256,bytes)");
+    address internal constant RETIRED_9999 = 0x99999e454138f6be73E2bE82c890bc5765749999;
     address internal constant PROTOCOL_OWNER = 0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD;
     WrappedDOS internal wdos;
     address internal holder = makeAddr("holder");
@@ -96,12 +98,14 @@ contract WrappedDOSTest is Test {
         assertEq(deployment.names.reverseRegistry.roles(0, address(deployer)), 0);
         assertEq(deployment.names.priceOracle.roles(0, address(deployer)), 0);
         assertEq(deployment.names.permissionedResolverImplementation.roles(0, address(deployer)), 0);
+        assertEq(deployment.names.registryUpgradeSet.roles(0, address(deployer)), 0);
         assertEq(deployment.names.userRegistryImplementation.roles(0, address(deployer)), 0);
         assertTrue(deployment.names.rootRegistry.roles(0, protocolOwner) != 0);
         assertTrue(deployment.names.dosRegistry.roles(0, protocolOwner) != 0);
         assertTrue(deployment.names.reverseRegistry.roles(0, protocolOwner) != 0);
         assertTrue(deployment.names.priceOracle.roles(0, protocolOwner) != 0);
         assertTrue(deployment.names.permissionedResolverImplementation.roles(0, protocolOwner) != 0);
+        assertTrue(deployment.names.registryUpgradeSet.roles(0, protocolOwner) != 0);
         assertTrue(deployment.names.userRegistryImplementation.roles(0, protocolOwner) != 0);
 
         uint256 dosTokenId = deployment.names.rootRegistry.getTokenId(LibLabel.id("dos"));
@@ -116,8 +120,14 @@ contract WrappedDOSTest is Test {
         assertEq(deployment.names.dosRegistry.ownerOf(smokeTokenId), protocolOwner);
         address smokeResolverAddress = deployment.names.dosRegistry.getResolver("bens-smoke");
         assertNotEq(smokeResolverAddress, address(0));
-        bytes32 smokeNode = NameCoder.namehash(NameCoder.encode("bens-smoke.dos"), 0);
-        assertEq(PermissionedResolver(smokeResolverAddress).addr(smokeNode), address(deployer));
+        bytes memory smokeDnsName = NameCoder.encode("bens-smoke.dos");
+        bytes32 smokeNode = NameCoder.namehash(smokeDnsName, 0);
+        bytes memory resolved =
+            PermissionedResolver(smokeResolverAddress).resolve(
+                smokeDnsName,
+                abi.encodeCall(IAddrResolver.addr, (smokeNode))
+            );
+        assertEq(abi.decode(resolved, (address)), address(deployer));
         assertEq(deployment.names.reverseRegistrar.nameForAddr(address(deployer)), "bens-smoke.dos");
         assertLe(
             deployment.names.dosRegistry.getExpiry(smokeTokenId),
@@ -156,8 +166,9 @@ contract WrappedDOSTest is Test {
         address resolver = deployment.names.dosRegistry.getResolver("bens-smoke");
         uint256 labelRegisteredIndex = type(uint256).max;
         uint256 resolverUpdatedIndex = type(uint256).max;
-        uint256 addrChangedIndex = type(uint256).max;
-        uint256 addressChangedIndex = type(uint256).max;
+        uint256 linkedIndex = type(uint256).max;
+        uint256 firstAddressUpdatedIndex = type(uint256).max;
+        uint256 secondAddressUpdatedIndex = type(uint256).max;
 
         for (uint256 index; index < logs.length; ++index) {
             Vm.Log memory entry = logs[index];
@@ -165,33 +176,33 @@ contract WrappedDOSTest is Test {
                 labelRegisteredIndex = index;
             } else if (entry.emitter == registry && entry.topics[0] == RESOLVER_UPDATED_TOPIC) {
                 resolverUpdatedIndex = index;
-            } else if (entry.emitter == resolver && entry.topics[0] == ADDR_CHANGED_TOPIC) {
-                addrChangedIndex = index;
-            } else if (entry.emitter == resolver && entry.topics[0] == ADDRESS_CHANGED_TOPIC) {
-                addressChangedIndex = index;
+            } else if (entry.emitter == resolver && entry.topics[0] == LINKED_TOPIC) {
+                linkedIndex = index;
+            } else if (entry.emitter == resolver && entry.topics[0] == ADDRESS_UPDATED_TOPIC) {
+                if (firstAddressUpdatedIndex == type(uint256).max) {
+                    firstAddressUpdatedIndex = index;
+                } else {
+                    secondAddressUpdatedIndex = index;
+                }
             }
         }
 
         assertLt(labelRegisteredIndex, resolverUpdatedIndex);
-        assertLt(resolverUpdatedIndex, addrChangedIndex);
-        assertLt(addrChangedIndex, addressChangedIndex);
+        assertLt(resolverUpdatedIndex, linkedIndex);
+        assertLt(linkedIndex, firstAddressUpdatedIndex);
+        assertLt(firstAddressUpdatedIndex, secondAddressUpdatedIndex);
     }
 
-    function test_runRejectsWrongSignerBeforeBroadcast() external {
+    function test_runRejectsRetiredSignerBeforeBroadcast() external {
         DeployDOSTestnet deployer = new DeployDOSTestnet();
-        uint256 privateKey = 0xA11CE;
 
-        vm.setEnv("PRIVATE_KEY", vm.toString(privateKey));
         vm.setEnv("OWNER", vm.toString(PROTOCOL_OWNER));
         vm.setEnv("BENEFICIARY", vm.toString(PROTOCOL_OWNER));
         vm.chainId(3939);
 
+        vm.prank(RETIRED_9999);
         vm.expectRevert(
-            abi.encodeWithSelector(
-                DeployDOSTestnet.UnexpectedDeployer.selector,
-                vm.addr(privateKey),
-                TESTNET_DEPLOYER
-            )
+            abi.encodeWithSelector(DeployDOSTestnet.RetiredAddress.selector, RETIRED_9999)
         );
         deployer.run();
     }
@@ -199,26 +210,26 @@ contract WrappedDOSTest is Test {
     function test_preflightAcceptsCanonicalTestnetConfiguration() external {
         DeployDOSTestnet deployer = new DeployDOSTestnet();
         vm.chainId(3939);
-        vm.deal(TESTNET_DEPLOYER, 1 ether);
+        vm.deal(PROTOCOL_OWNER, 1 ether);
 
-        deployer.preflight(TESTNET_DEPLOYER, PROTOCOL_OWNER, PROTOCOL_OWNER);
+        deployer.preflight(PROTOCOL_OWNER, PROTOCOL_OWNER, PROTOCOL_OWNER);
     }
 
     function test_preflightRejectsWrongChain() external {
         DeployDOSTestnet deployer = new DeployDOSTestnet();
         vm.chainId(7979);
-        vm.deal(TESTNET_DEPLOYER, 1 ether);
+        vm.deal(PROTOCOL_OWNER, 1 ether);
 
         vm.expectRevert(
             abi.encodeWithSelector(DeployDOSTestnet.UnexpectedChain.selector, 7979, 3939)
         );
-        deployer.preflight(TESTNET_DEPLOYER, PROTOCOL_OWNER, PROTOCOL_OWNER);
+        deployer.preflight(PROTOCOL_OWNER, PROTOCOL_OWNER, PROTOCOL_OWNER);
     }
 
     function test_preflightRejectsWrongOwner() external {
         DeployDOSTestnet deployer = new DeployDOSTestnet();
         vm.chainId(3939);
-        vm.deal(TESTNET_DEPLOYER, 1 ether);
+        vm.deal(PROTOCOL_OWNER, 1 ether);
 
         address wrongOwner = makeAddr("wrongOwner");
         vm.expectRevert(
@@ -228,13 +239,13 @@ contract WrappedDOSTest is Test {
                 PROTOCOL_OWNER
             )
         );
-        deployer.preflight(TESTNET_DEPLOYER, wrongOwner, PROTOCOL_OWNER);
+        deployer.preflight(PROTOCOL_OWNER, wrongOwner, PROTOCOL_OWNER);
     }
 
     function test_preflightRejectsWrongBeneficiary() external {
         DeployDOSTestnet deployer = new DeployDOSTestnet();
         vm.chainId(3939);
-        vm.deal(TESTNET_DEPLOYER, 1 ether);
+        vm.deal(PROTOCOL_OWNER, 1 ether);
 
         address wrongBeneficiary = makeAddr("wrongBeneficiary");
         vm.expectRevert(
@@ -244,13 +255,13 @@ contract WrappedDOSTest is Test {
                 PROTOCOL_OWNER
             )
         );
-        deployer.preflight(TESTNET_DEPLOYER, PROTOCOL_OWNER, wrongBeneficiary);
+        deployer.preflight(PROTOCOL_OWNER, PROTOCOL_OWNER, wrongBeneficiary);
     }
 
     function test_preflightRejectsInsufficientBalance() external {
         DeployDOSTestnet deployer = new DeployDOSTestnet();
         vm.chainId(3939);
-        vm.deal(TESTNET_DEPLOYER, 1 ether - 1);
+        vm.deal(PROTOCOL_OWNER, 1 ether - 1);
 
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -259,7 +270,7 @@ contract WrappedDOSTest is Test {
                 1 ether
             )
         );
-        deployer.preflight(TESTNET_DEPLOYER, PROTOCOL_OWNER, PROTOCOL_OWNER);
+        deployer.preflight(PROTOCOL_OWNER, PROTOCOL_OWNER, PROTOCOL_OWNER);
     }
 
     function test_testnetRegistrationUsesWrappedDOSAndPaysBeneficiary() external {
@@ -334,7 +345,10 @@ contract WrappedDOSTest is Test {
         assertEq(renewalPrice, expectedPrice);
 
         vm.prank(paymentRegistrant);
-        testnetRegistrar.renew(label, duration, IERC20(address(testnetPaymentToken)), bytes32(0));
+        testnetRegistrar.renew(
+            RenewData({label: label, duration: duration, referrer: bytes32(0)}),
+            IERC20(address(testnetPaymentToken))
+        );
         assertEq(
             testnetPaymentToken.balanceOf(paymentBeneficiary),
             beneficiaryBefore + 2 * expectedPrice

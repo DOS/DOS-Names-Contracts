@@ -379,6 +379,24 @@
   },
   {
     "type": "function",
+    "name": "getURI",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "uri_",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "renderer",
+        "type": "address",
+        "internalType": "contract IRegistryURIRenderer"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "grantRoles",
     "inputs": [
       {
@@ -435,7 +453,7 @@
     "name": "hasAssignees",
     "inputs": [
       {
-        "name": "anyId",
+        "name": "resource",
         "type": "uint256",
         "internalType": "uint256"
       },
@@ -537,6 +555,48 @@
     "inputs": [
       {
         "name": "namer",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "isEmancipated",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "isOnlyAssignee",
+    "inputs": [
+      {
+        "name": "resource",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "roleBitmap",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "account",
         "type": "address",
         "internalType": "address"
       }
@@ -929,6 +989,52 @@
         "name": "anyId",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "unsafeBatchTransfer",
+    "inputs": [
+      {
+        "name": "to",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "tokenIds",
+        "type": "uint256[]",
+        "internalType": "uint256[]"
+      },
+      {
+        "name": "data",
+        "type": "bytes",
+        "internalType": "bytes"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "unsafeTransfer",
+    "inputs": [
+      {
+        "name": "to",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "tokenId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "data",
+        "type": "bytes",
+        "internalType": "bytes"
       }
     ],
     "outputs": [],
@@ -1651,6 +1757,27 @@
   {
     "type": "error",
     "name": "TransferDisallowed",
+    "inputs": [
+      {
+        "name": "tokenId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "from",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "TransferUnsafeUntilRegistryIsEmancipated",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "TransferUnsafeWithMultipleAssignees",
     "inputs": [
       {
         "name": "tokenId",

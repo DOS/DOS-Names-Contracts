@@ -56,7 +56,7 @@ import {
 } from "./utils";
 
 var dosNode: ByteArray = byteArrayFromHex(
-  DOS_NODE.slice(2) // strip 0x prefix
+  DOS_NODE.slice(2), // strip 0x prefix
 );
 
 /** Resolve a tokenId to a domain node (namehash) using TokenToDomain mapping */
@@ -215,10 +215,7 @@ export function handleResolverUpdated(event: ResolverUpdatedEvent): void {
     ResolverTemplate.create(resolverAddress);
   }
 
-  let resolverId = resolverAddress
-    .toHexString()
-    .concat("-")
-    .concat(node);
+  let resolverId = resolverAddress.toHexString().concat("-").concat(node);
 
   let resolver = Resolver.load(resolverId);
   if (resolver === null) {
@@ -308,7 +305,12 @@ export function handleTransferBatch(event: TransferBatchEvent): void {
     }
     let node = resolveDomainNode(ids[i]);
     if (node !== null) {
-      applyOwnershipTransfer(node, event.params.to, event, "-".concat(i.toString()));
+      applyOwnershipTransfer(
+        node,
+        event.params.to,
+        event,
+        "-".concat(i.toString()),
+      );
     }
   }
 }
@@ -317,7 +319,7 @@ function applyOwnershipTransfer(
   node: string,
   to: Address,
   event: ethereum.Event,
-  eventSuffix: string
+  eventSuffix: string,
 ): void {
   let account = createOrLoadAccount(to.toHexString());
 
@@ -347,8 +349,7 @@ function applyOwnershipTransfer(
 
   // Create WrappedTransfer event
   let wrappedTransfer = new WrappedTransfer(
-    createEventID(event).concat("-wrapped")
-      .concat(eventSuffix)
+    createEventID(event).concat("-wrapped").concat(eventSuffix),
   );
   wrappedTransfer.blockNumber = event.block.number.toI32();
   wrappedTransfer.transactionID = event.transaction.hash;
@@ -399,7 +400,12 @@ export function handleLabelUnregistered(event: LabelUnregisteredEvent): void {
     return;
   }
 
-  updateSubregistry(mapping.domain, Address.fromString(EMPTY_ADDRESS), event, []);
+  updateSubregistry(
+    mapping.domain,
+    Address.fromString(EMPTY_ADDRESS),
+    event,
+    [],
+  );
   let zeroAccount = createOrLoadAccount(EMPTY_ADDRESS);
   domain.owner = zeroAccount.id;
   domain.registrant = zeroAccount.id;

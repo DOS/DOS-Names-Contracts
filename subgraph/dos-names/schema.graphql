@@ -360,3 +360,21 @@ type RegistrarSource @entity {
   id: ID!
   address: Bytes!
 }
+
+"Tracks a v2.0.2 PermissionedResolver recordId and the domain nodes linked to it"
+type ResolverRecord @entity {
+  "<resolver>-<recordId>"
+  id: ID!
+  resolver: Bytes!
+  recordId: BigInt!
+  nodes: [String!]!
+}
+
+"Tracks the current recordId linked to a node on a v2.0.2 PermissionedResolver"
+type ResolverNodeLink @entity {
+  "<resolver>-<node>"
+  id: ID!
+  resolver: Bytes!
+  node: Bytes!
+  recordId: BigInt!
+}

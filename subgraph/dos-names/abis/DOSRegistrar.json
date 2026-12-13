@@ -409,24 +409,66 @@
     "name": "renew",
     "inputs": [
       {
-        "name": "label",
-        "type": "string",
-        "internalType": "string"
-      },
-      {
-        "name": "duration",
-        "type": "uint64",
-        "internalType": "uint64"
+        "name": "rd",
+        "type": "tuple",
+        "internalType": "struct RenewData",
+        "components": [
+          {
+            "name": "label",
+            "type": "string",
+            "internalType": "string"
+          },
+          {
+            "name": "duration",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "referrer",
+            "type": "bytes32",
+            "internalType": "bytes32"
+          }
+        ]
       },
       {
         "name": "paymentToken",
         "type": "address",
         "internalType": "contract IERC20"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "renewBatch",
+    "inputs": [
+      {
+        "name": "rds",
+        "type": "tuple[]",
+        "internalType": "struct RenewData[]",
+        "components": [
+          {
+            "name": "label",
+            "type": "string",
+            "internalType": "string"
+          },
+          {
+            "name": "duration",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "referrer",
+            "type": "bytes32",
+            "internalType": "bytes32"
+          }
+        ]
       },
       {
-        "name": "referrer",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "paymentToken",
+        "type": "address",
+        "internalType": "contract IERC20"
       }
     ],
     "outputs": [],

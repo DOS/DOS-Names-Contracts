@@ -7,12 +7,14 @@ const wrapperPath = resolve(
 );
 
 describe("DOS Mainnet deployment wrapper", () => {
-  it("never passes the private key through process arguments", async () => {
+  it("never accepts raw private keys and rejects the retired deployer", async () => {
     const wrapper = await Bun.file(wrapperPath).text();
 
     expect(wrapper).not.toContain("--private-key");
-    expect(wrapper).not.toContain("wallet address");
-    expect(wrapper).toContain('$env:PRIVATE_KEY = $privateKey');
+    expect(wrapper).not.toContain("$env:PRIVATE_KEY");
+    expect(wrapper).toContain("$retiredDeployer");
+    expect(wrapper).toContain("--ledger");
+    expect(wrapper).toContain("--account");
     expect(wrapper).toContain(
       'forge script "script/foundry/DeployDOSMainnet.s.sol:DeployDOSMainnet"',
     );

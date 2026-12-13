@@ -23,7 +23,7 @@ import {
   handleTransferBatch,
   handleTransferSingle,
 } from "../src/registry";
-import { handleAddrChanged } from "../src/resolver";
+import { handleAddressUpdated, handleLinked } from "../src/resolver";
 import {
   handleUserRegistryLabelRegistered,
   handleUserRegistryLabelUnregistered,
@@ -34,10 +34,7 @@ import {
   handleUserRegistryTransferBatch,
   handleUserRegistryTransferSingle,
 } from "../src/userRegistry";
-import {
-  activeRegistryAncestors,
-  updateSubregistry,
-} from "../src/subregistry";
+import { activeRegistryAncestors, updateSubregistry } from "../src/subregistry";
 import {
   LabelRegistered,
   LabelUnregistered,
@@ -55,7 +52,10 @@ import { ResolverUpdated as UserRegistryResolverUpdated } from "../src/types/tem
 import { ExpiryUpdated as UserRegistryExpiryUpdated } from "../src/types/templates/UserRegistryTemplate/PermissionedRegistry";
 import { TokenRegenerated as UserRegistryTokenRegenerated } from "../src/types/templates/UserRegistryTemplate/PermissionedRegistry";
 import { SubregistryUpdated as UserRegistrySubregistryUpdated } from "../src/types/templates/UserRegistryTemplate/PermissionedRegistry";
-import { AddrChanged } from "../src/types/Resolver/PermissionedResolver";
+import {
+  AddressUpdated,
+  Linked,
+} from "../src/types/Resolver/PermissionedResolver";
 import { Domain, RegistryPath } from "../src/types/schema";
 
 const OWNER = "0x89205a3a3b2a69de6dbf7f01ed13b2108b2c43e7";
@@ -94,29 +94,29 @@ function registration(tokenId: i32): LabelRegistered {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "labelHash",
-      ethereum.Value.fromFixedBytes(Bytes.fromHexString(LABEL_HASH))
+      ethereum.Value.fromFixedBytes(Bytes.fromHexString(LABEL_HASH)),
     ),
     new ethereum.EventParam("label", ethereum.Value.fromString("alice")),
     new ethereum.EventParam(
       "owner",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "expiry",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_000_000_000))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_000_000_000)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
@@ -133,16 +133,16 @@ function regeneration(oldTokenId: i32, newTokenId: i32): TokenRegenerated {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "oldTokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(oldTokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(oldTokenId)),
     ),
     new ethereum.EventParam(
       "newTokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(newTokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(newTokenId)),
     ),
   ];
   return event;
@@ -150,7 +150,7 @@ function regeneration(oldTokenId: i32, newTokenId: i32): TokenRegenerated {
 
 function subregistryUpdated(
   tokenId: i32,
-  registry: string = USER_REGISTRY
+  registry: string = USER_REGISTRY,
 ): SubregistryUpdated {
   let mock = newMockEvent();
   mock.logIndex = BigInt.fromI32(1);
@@ -162,26 +162,30 @@ function subregistryUpdated(
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "subregistry",
-      ethereum.Value.fromAddress(Address.fromString(registry))
+      ethereum.Value.fromAddress(Address.fromString(registry)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
 }
 
-function resolverUpdated(tokenId: i32, resolver: string, logIndex: i32): ResolverUpdated {
+function resolverUpdated(
+  tokenId: i32,
+  resolver: string,
+  logIndex: i32,
+): ResolverUpdated {
   let mock = newMockEvent();
   mock.logIndex = BigInt.fromI32(logIndex);
   let event = new ResolverUpdated(
@@ -192,30 +196,30 @@ function resolverUpdated(tokenId: i32, resolver: string, logIndex: i32): Resolve
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "resolver",
-      ethereum.Value.fromAddress(Address.fromString(resolver))
+      ethereum.Value.fromAddress(Address.fromString(resolver)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
 }
 
-function addrChanged(node: string, logIndex: i32): AddrChanged {
+function linked(recordId: i32, node: string, logIndex: i32): Linked {
   let mock = newMockEvent();
   mock.address = Address.fromString(RESOLVER);
   mock.logIndex = BigInt.fromI32(logIndex);
-  let event = new AddrChanged(
+  let event = new Linked(
     mock.address,
     mock.logIndex,
     mock.transactionLogIndex,
@@ -223,16 +227,48 @@ function addrChanged(node: string, logIndex: i32): AddrChanged {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
-      "node",
-      ethereum.Value.fromFixedBytes(Bytes.fromHexString(node))
+      "recordId",
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId)),
     ),
     new ethereum.EventParam(
-      "a",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      "node",
+      ethereum.Value.fromFixedBytes(Bytes.fromHexString(node)),
+    ),
+    new ethereum.EventParam("name", ethereum.Value.fromBytes(Bytes.empty())),
+  ];
+  return event;
+}
+
+function addressUpdated(recordId: i32, logIndex: i32): AddressUpdated {
+  let mock = newMockEvent();
+  mock.address = Address.fromString(RESOLVER);
+  mock.logIndex = BigInt.fromI32(logIndex);
+  let event = new AddressUpdated(
+    mock.address,
+    mock.logIndex,
+    mock.transactionLogIndex,
+    mock.logType,
+    mock.block,
+    mock.transaction,
+    mock.parameters,
+    mock.receipt,
+  );
+  event.parameters = [
+    new ethereum.EventParam(
+      "recordId",
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(recordId)),
+    ),
+    new ethereum.EventParam(
+      "coinType",
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(60)),
+    ),
+    new ethereum.EventParam(
+      "addressBytes",
+      ethereum.Value.fromBytes(Bytes.fromHexString(OWNER)),
     ),
   ];
   return event;
@@ -250,16 +286,16 @@ function labelUnregistered(tokenId: i32): LabelUnregistered {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
@@ -276,28 +312,28 @@ function transfer(tokenId: i32, value: i32 = 1): TransferSingle {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "operator",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "from",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "to",
-      ethereum.Value.fromAddress(Address.fromString(NEW_OWNER))
+      ethereum.Value.fromAddress(Address.fromString(NEW_OWNER)),
     ),
     new ethereum.EventParam(
       "id",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "value",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(value))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(value)),
     ),
   ];
   return event;
@@ -314,7 +350,7 @@ function batchTransfer(tokenIds: i32[], values: i32[]): TransferBatch {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   let ids = new Array<BigInt>();
   let amounts = new Array<BigInt>();
@@ -325,20 +361,20 @@ function batchTransfer(tokenIds: i32[], values: i32[]): TransferBatch {
   event.parameters = [
     new ethereum.EventParam(
       "operator",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "from",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "to",
-      ethereum.Value.fromAddress(Address.fromString(NEW_OWNER))
+      ethereum.Value.fromAddress(Address.fromString(NEW_OWNER)),
     ),
     new ethereum.EventParam("ids", ethereum.Value.fromUnsignedBigIntArray(ids)),
     new ethereum.EventParam(
       "values",
-      ethereum.Value.fromUnsignedBigIntArray(amounts)
+      ethereum.Value.fromUnsignedBigIntArray(amounts),
     ),
   ];
   return event;
@@ -351,7 +387,7 @@ function userRegistryRegistration(tokenId: i32): UserRegistryLabelRegistered {
 function userRegistryRegistrationFor(
   tokenId: i32,
   label: string,
-  labelHash: string
+  labelHash: string,
 ): UserRegistryLabelRegistered {
   let mock = newMockEvent();
   mock.address = Address.fromString(USER_REGISTRY);
@@ -363,35 +399,37 @@ function userRegistryRegistrationFor(
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "labelHash",
-      ethereum.Value.fromFixedBytes(Bytes.fromHexString(labelHash))
+      ethereum.Value.fromFixedBytes(Bytes.fromHexString(labelHash)),
     ),
     new ethereum.EventParam("label", ethereum.Value.fromString(label)),
     new ethereum.EventParam(
       "owner",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "expiry",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_000_000_000))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_000_000_000)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
 }
 
-function userRegistryLabelUnregistered(tokenId: i32): UserRegistryLabelUnregistered {
+function userRegistryLabelUnregistered(
+  tokenId: i32,
+): UserRegistryLabelUnregistered {
   let mock = newMockEvent();
   mock.address = Address.fromString(USER_REGISTRY);
   mock.logIndex = BigInt.fromI32(2);
@@ -404,16 +442,16 @@ function userRegistryLabelUnregistered(tokenId: i32): UserRegistryLabelUnregiste
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
@@ -421,7 +459,7 @@ function userRegistryLabelUnregistered(tokenId: i32): UserRegistryLabelUnregiste
 
 function userRegistryTransfer(
   tokenId: i32,
-  value: i32 = 1
+  value: i32 = 1,
 ): UserRegistryTransferSingle {
   let mock = newMockEvent();
   mock.address = Address.fromString(USER_REGISTRY);
@@ -434,28 +472,28 @@ function userRegistryTransfer(
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "operator",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "from",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "to",
-      ethereum.Value.fromAddress(Address.fromString(NEW_OWNER))
+      ethereum.Value.fromAddress(Address.fromString(NEW_OWNER)),
     ),
     new ethereum.EventParam(
       "id",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "value",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(value))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(value)),
     ),
   ];
   return event;
@@ -463,7 +501,7 @@ function userRegistryTransfer(
 
 function userRegistryBatchTransfer(
   tokenIds: i32[],
-  values: i32[]
+  values: i32[],
 ): UserRegistryTransferBatch {
   let mock = newMockEvent();
   mock.address = Address.fromString(USER_REGISTRY);
@@ -476,7 +514,7 @@ function userRegistryBatchTransfer(
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   let ids = new Array<BigInt>();
   let amounts = new Array<BigInt>();
@@ -487,20 +525,20 @@ function userRegistryBatchTransfer(
   event.parameters = [
     new ethereum.EventParam(
       "operator",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "from",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
     new ethereum.EventParam(
       "to",
-      ethereum.Value.fromAddress(Address.fromString(NEW_OWNER))
+      ethereum.Value.fromAddress(Address.fromString(NEW_OWNER)),
     ),
     new ethereum.EventParam("ids", ethereum.Value.fromUnsignedBigIntArray(ids)),
     new ethereum.EventParam(
       "values",
-      ethereum.Value.fromUnsignedBigIntArray(amounts)
+      ethereum.Value.fromUnsignedBigIntArray(amounts),
     ),
   ];
   return event;
@@ -513,7 +551,9 @@ function activateUserRegistry(): void {
   dataSourceMock.setContext(context);
 }
 
-function userRegistryResolverUpdated(tokenId: i32): UserRegistryResolverUpdated {
+function userRegistryResolverUpdated(
+  tokenId: i32,
+): UserRegistryResolverUpdated {
   let mock = newMockEvent();
   mock.address = Address.fromString(USER_REGISTRY);
   mock.logIndex = BigInt.fromI32(1);
@@ -525,20 +565,20 @@ function userRegistryResolverUpdated(tokenId: i32): UserRegistryResolverUpdated 
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "resolver",
-      ethereum.Value.fromAddress(Address.fromString(RESOLVER))
+      ethereum.Value.fromAddress(Address.fromString(RESOLVER)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
@@ -556,20 +596,20 @@ function userRegistryExpiryUpdated(tokenId: i32): UserRegistryExpiryUpdated {
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "newExpiry",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_100_000_000))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(2_100_000_000)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
@@ -577,7 +617,7 @@ function userRegistryExpiryUpdated(tokenId: i32): UserRegistryExpiryUpdated {
 
 function userRegistryTokenRegenerated(
   oldTokenId: i32,
-  newTokenId: i32
+  newTokenId: i32,
 ): UserRegistryTokenRegenerated {
   let mock = newMockEvent();
   mock.address = Address.fromString(USER_REGISTRY);
@@ -590,16 +630,16 @@ function userRegistryTokenRegenerated(
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "oldTokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(oldTokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(oldTokenId)),
     ),
     new ethereum.EventParam(
       "newTokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(newTokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(newTokenId)),
     ),
   ];
   return event;
@@ -607,7 +647,7 @@ function userRegistryTokenRegenerated(
 
 function userRegistrySubregistryUpdated(
   tokenId: i32,
-  registry: string = NESTED_REGISTRY
+  registry: string = NESTED_REGISTRY,
 ): UserRegistrySubregistryUpdated {
   let mock = newMockEvent();
   mock.address = Address.fromString(USER_REGISTRY);
@@ -620,20 +660,20 @@ function userRegistrySubregistryUpdated(
     mock.block,
     mock.transaction,
     mock.parameters,
-    mock.receipt
+    mock.receipt,
   );
   event.parameters = [
     new ethereum.EventParam(
       "tokenId",
-      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId))
+      ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(tokenId)),
     ),
     new ethereum.EventParam(
       "subregistry",
-      ethereum.Value.fromAddress(Address.fromString(registry))
+      ethereum.Value.fromAddress(Address.fromString(registry)),
     ),
     new ethereum.EventParam(
       "sender",
-      ethereum.Value.fromAddress(Address.fromString(OWNER))
+      ethereum.Value.fromAddress(Address.fromString(OWNER)),
     ),
   ];
   return event;
@@ -656,11 +696,11 @@ test("token regeneration preserves the canonical domain mapping", () => {
     "TokenToDomain",
     "0x00000000000000000000000000000000000000000000000000000000000001c8",
     "domain",
-    ALICE_DOS
+    ALICE_DOS,
   );
   assert.notInStore(
     "TokenToDomain",
-    "0x000000000000000000000000000000000000000000000000000000000000007b"
+    "0x000000000000000000000000000000000000000000000000000000000000007b",
   );
 });
 
@@ -732,7 +772,9 @@ test("batch transfers update mapped user-registry names", () => {
   activateUserRegistry();
   handleUserRegistryLabelRegistered(userRegistryRegistration(456));
 
-  handleUserRegistryTransferBatch(userRegistryBatchTransfer([456, 999], [1, 0]));
+  handleUserRegistryTransferBatch(
+    userRegistryBatchTransfer([456, 999], [1, 0]),
+  );
 
   assert.fieldEquals("Domain", SUB_ALICE_DOS, "owner", USER_REGISTRY);
   assert.fieldEquals("Domain", SUB_ALICE_DOS, "wrappedOwner", NEW_OWNER);
@@ -772,7 +814,7 @@ test("detached registry sources retain current state for a later attachment", ()
     BOB_DOS,
     Address.fromString(USER_REGISTRY),
     subregistryUpdated(123),
-    []
+    [],
   );
 
   assert.fieldEquals("Domain", SUB_ALICE_DOS, "owner", ZERO_ADDRESS);
@@ -799,7 +841,7 @@ test("attaching a shared registry backfills existing children for the new parent
     BOB_DOS,
     Address.fromString(USER_REGISTRY),
     subregistryUpdated(123),
-    []
+    [],
   );
 
   assert.entityCount("TokenToDomain", 3);
@@ -812,7 +854,7 @@ test("backfilling multiple children preserves each ownership event", () => {
   activateUserRegistry();
   handleUserRegistryLabelRegistered(userRegistryRegistration(456));
   handleUserRegistryLabelRegistered(
-    userRegistryRegistrationFor(457, "second", SECOND_LABEL_HASH)
+    userRegistryRegistrationFor(457, "second", SECOND_LABEL_HASH),
   );
 
   let bob = new Domain(BOB_DOS);
@@ -829,7 +871,7 @@ test("backfilling multiple children preserves each ownership event", () => {
     BOB_DOS,
     Address.fromString(USER_REGISTRY),
     subregistryUpdated(123),
-    []
+    [],
   );
 
   assert.fieldEquals("Domain", SUB_BOB_DOS, "owner", USER_REGISTRY);
@@ -843,7 +885,7 @@ test("self-linked subregistries fail closed without creating a cyclic path", () 
   handleUserRegistryLabelRegistered(userRegistryRegistration(456));
 
   handleUserRegistrySubregistryUpdated(
-    userRegistrySubregistryUpdated(456, USER_REGISTRY)
+    userRegistrySubregistryUpdated(456, USER_REGISTRY),
   );
 
   assert.notInStore("RegistryPath", SUB_ALICE_DOS);
@@ -856,7 +898,7 @@ test("replacing an active nested registry with an ancestor retires the old path"
   handleUserRegistrySubregistryUpdated(userRegistrySubregistryUpdated(456));
 
   handleUserRegistrySubregistryUpdated(
-    userRegistrySubregistryUpdated(456, USER_REGISTRY)
+    userRegistrySubregistryUpdated(456, USER_REGISTRY),
   );
 
   assert.fieldEquals("RegistryPath", SUB_ALICE_DOS, "active", "false");
@@ -884,30 +926,30 @@ test("reattaching a nested registry refreshes its active ancestry", () => {
     SUB_ALICE_DOS,
     Address.fromString(NESTED_REGISTRY),
     subregistryUpdated(123),
-    [REPLACEMENT_REGISTRY]
+    [REPLACEMENT_REGISTRY],
   );
 
   let staleContext = new DataSourceContext();
   staleContext.setBytes("parentNode", Bytes.fromHexString(SUB_ALICE_DOS));
   staleContext.setString(
     "registryAncestors",
-    USER_REGISTRY.concat(",").concat(NESTED_REGISTRY)
+    USER_REGISTRY.concat(",").concat(NESTED_REGISTRY),
   );
   dataSourceMock.setContext(staleContext);
   let currentAncestors = activeRegistryAncestors(
-    Address.fromString(NESTED_REGISTRY)
+    Address.fromString(NESTED_REGISTRY),
   );
 
   assert.assertNotNull(currentAncestors);
   assert.stringEquals(
     (currentAncestors as string[]).join(","),
-    REPLACEMENT_REGISTRY.concat(",").concat(NESTED_REGISTRY)
+    REPLACEMENT_REGISTRY.concat(",").concat(NESTED_REGISTRY),
   );
   assert.fieldEquals(
     "RegistryPath",
     SUB_ALICE_DOS,
     "registryAncestors",
-    REPLACEMENT_REGISTRY.concat(",").concat(NESTED_REGISTRY)
+    REPLACEMENT_REGISTRY.concat(",").concat(NESTED_REGISTRY),
   );
 });
 
@@ -930,7 +972,7 @@ test("shared registry events retain one history row per parent context", () => {
     BOB_DOS,
     Address.fromString(USER_REGISTRY),
     subregistryUpdated(123),
-    []
+    [],
   );
 
   handleUserRegistryTransferSingle(userRegistryTransfer(456));
@@ -957,10 +999,11 @@ test("a user-registry unregistration retires the scoped token mapping", () => {
   assert.fieldEquals("Registration", SUB_ALICE_DOS, "registrant", ZERO_ADDRESS);
   assert.notInStore(
     "TokenToDomain",
-    USER_REGISTRY
-      .concat("-")
+    USER_REGISTRY.concat("-")
       .concat(ALICE_DOS)
-      .concat("-0x00000000000000000000000000000000000000000000000000000000000001c8")
+      .concat(
+        "-0x00000000000000000000000000000000000000000000000000000000000001c8",
+      ),
   );
 });
 
@@ -987,7 +1030,7 @@ test("a user-registry resolver is attached to the subname and dynamically indexe
     "Domain",
     SUB_ALICE_DOS,
     "resolver",
-    RESOLVER.concat("-").concat(SUB_ALICE_DOS)
+    RESOLVER.concat("-").concat(SUB_ALICE_DOS),
   );
 });
 
@@ -1003,14 +1046,9 @@ test("a user-registry renewal updates every BENS expiry view", () => {
     "WrappedDomain",
     SUB_ALICE_DOS,
     "expiryDate",
-    "2100000000"
+    "2100000000",
   );
-  assert.fieldEquals(
-    "Registration",
-    SUB_ALICE_DOS,
-    "expiryDate",
-    "2100000000"
-  );
+  assert.fieldEquals("Registration", SUB_ALICE_DOS, "expiryDate", "2100000000");
 });
 
 test("user-registry token regeneration keeps later transfers attached to the subname", () => {
@@ -1025,19 +1063,21 @@ test("user-registry token regeneration keeps later transfers attached to the sub
   assert.fieldEquals("Domain", SUB_ALICE_DOS, "owner", USER_REGISTRY);
   assert.fieldEquals(
     "TokenToDomain",
-    USER_REGISTRY
-      .concat("-")
+    USER_REGISTRY.concat("-")
       .concat(ALICE_DOS)
-      .concat("-0x0000000000000000000000000000000000000000000000000000000000000315"),
+      .concat(
+        "-0x0000000000000000000000000000000000000000000000000000000000000315",
+      ),
     "domain",
-    SUB_ALICE_DOS
+    SUB_ALICE_DOS,
   );
   assert.notInStore(
     "TokenToDomain",
-    USER_REGISTRY
-      .concat("-")
+    USER_REGISTRY.concat("-")
       .concat(ALICE_DOS)
-      .concat("-0x00000000000000000000000000000000000000000000000000000000000001c8")
+      .concat(
+        "-0x00000000000000000000000000000000000000000000000000000000000001c8",
+      ),
   );
 });
 
@@ -1052,7 +1092,7 @@ test("a nested user registry preserves the complete parent path", () => {
     "RegistryPath",
     SUB_ALICE_DOS,
     "parentDomain",
-    SUB_ALICE_DOS
+    SUB_ALICE_DOS,
   );
 });
 
@@ -1060,18 +1100,8 @@ test("subregistry discovery stores the parent path for dynamic indexing", () => 
   handleLabelRegistered(registration(123));
   handleSubregistryUpdated(subregistryUpdated(123));
 
-  assert.fieldEquals(
-    "RegistryPath",
-    ALICE_DOS,
-    "registry",
-    USER_REGISTRY
-  );
-  assert.fieldEquals(
-    "RegistryPath",
-    ALICE_DOS,
-    "parentDomain",
-    ALICE_DOS
-  );
+  assert.fieldEquals("RegistryPath", ALICE_DOS, "registry", USER_REGISTRY);
+  assert.fieldEquals("RegistryPath", ALICE_DOS, "parentDomain", ALICE_DOS);
 });
 
 test("resolver discovery creates a dynamic source and zero address clears it", () => {
@@ -1083,7 +1113,7 @@ test("resolver discovery creates a dynamic source and zero address clears it", (
     "Domain",
     ALICE_DOS,
     "resolver",
-    RESOLVER.concat("-").concat(ALICE_DOS)
+    RESOLVER.concat("-").concat(ALICE_DOS),
   );
 
   handleResolverUpdated(resolverUpdated(123, ZERO_ADDRESS, 2));
@@ -1094,7 +1124,8 @@ test("resolver discovery creates a dynamic source and zero address clears it", (
 test("resolver address emitted after registration materializes forward resolution", () => {
   handleLabelRegistered(registration(123));
   handleResolverUpdated(resolverUpdated(123, RESOLVER, 1));
-  handleAddrChanged(addrChanged(ALICE_DOS, 2));
+  handleLinked(linked(1, ALICE_DOS, 2));
+  handleAddressUpdated(addressUpdated(1, 3));
 
   assert.fieldEquals("Domain", ALICE_DOS, "resolvedAddress", OWNER);
 });
@@ -1107,6 +1138,6 @@ test("unregistration retires the token mapping without losing domain history", (
   assert.fieldEquals("Domain", ALICE_DOS, "expiryDate", "2000000100");
   assert.notInStore(
     "TokenToDomain",
-    "0x000000000000000000000000000000000000000000000000000000000000007b"
+    "0x000000000000000000000000000000000000000000000000000000000000007b",
   );
 });

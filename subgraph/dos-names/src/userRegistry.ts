@@ -52,7 +52,10 @@ function registryTokenId(event: ethereum.Event, tokenId: string): string {
     .concat(tokenId);
 }
 
-function resolveDomainNode(event: ethereum.Event, tokenId: string): string | null {
+function resolveDomainNode(
+  event: ethereum.Event,
+  tokenId: string,
+): string | null {
   let mapping = TokenToDomain.load(registryTokenId(event, tokenId));
   return mapping === null ? null : mapping.domain;
 }
@@ -63,7 +66,9 @@ function contextEventID(event: ethereum.Event): string {
     .concat(dataSource.context().getBytes("parentNode").toHexString());
 }
 
-export function handleUserRegistryLabelRegistered(event: LabelRegisteredEvent): void {
+export function handleUserRegistryLabelRegistered(
+  event: LabelRegisteredEvent,
+): void {
   let label = event.params.label;
   if (!checkValidLabel(label)) {
     return;
@@ -75,7 +80,7 @@ export function handleUserRegistryLabelRegistered(event: LabelRegisteredEvent): 
     event.params.labelHash,
     event.params.owner,
     event.params.expiry,
-    event.block.timestamp
+    event.block.timestamp,
   );
   let registryAncestors = activeRegistryAncestors(event.address);
   if (registryAncestors === null) {
@@ -85,11 +90,13 @@ export function handleUserRegistryLabelRegistered(event: LabelRegisteredEvent): 
     dataSource.context().getBytes("parentNode").toHexString(),
     event.address,
     child,
-    event
+    event,
   );
 }
 
-export function handleUserRegistryResolverUpdated(event: ResolverUpdatedEvent): void {
+export function handleUserRegistryResolverUpdated(
+  event: ResolverUpdatedEvent,
+): void {
   let child = loadRegistryChild(event.address, event.params.tokenId);
   if (child === null) {
     return;
@@ -128,7 +135,9 @@ export function handleUserRegistryResolverUpdated(event: ResolverUpdatedEvent): 
   domainEvent.save();
 }
 
-export function handleUserRegistryExpiryUpdated(event: ExpiryUpdatedEvent): void {
+export function handleUserRegistryExpiryUpdated(
+  event: ExpiryUpdatedEvent,
+): void {
   let child = loadRegistryChild(event.address, event.params.tokenId);
   if (child !== null) {
     child.expiryDate = event.params.newExpiry;
@@ -161,7 +170,9 @@ export function handleUserRegistryExpiryUpdated(event: ExpiryUpdatedEvent): void
   }
 }
 
-export function handleUserRegistryTransferSingle(event: TransferSingleEvent): void {
+export function handleUserRegistryTransferSingle(
+  event: TransferSingleEvent,
+): void {
   if (event.params.value.equals(BigInt.fromI32(0))) {
     return;
   }
@@ -186,7 +197,9 @@ export function handleUserRegistryTransferSingle(event: TransferSingleEvent): vo
   applyOwnershipTransfer(node, event.params.to, event, "");
 }
 
-export function handleUserRegistryTransferBatch(event: TransferBatchEvent): void {
+export function handleUserRegistryTransferBatch(
+  event: TransferBatchEvent,
+): void {
   let active = isActiveUserRegistry(event.address);
   let ids = event.params.ids;
   let values = event.params.values;
@@ -209,7 +222,7 @@ export function handleUserRegistryTransferBatch(event: TransferBatchEvent): void
         node,
         event.params.to,
         event,
-        "-".concat(i.toString())
+        "-".concat(i.toString()),
       );
     }
   }
@@ -219,7 +232,7 @@ function applyOwnershipTransfer(
   node: string,
   to: Address,
   event: ethereum.Event,
-  eventSuffix: string
+  eventSuffix: string,
 ): void {
   let account = createOrLoadAccount(to.toHexString());
   let domain = Domain.load(node);
@@ -250,7 +263,7 @@ function applyOwnershipTransfer(
   transferEvent.save();
 
   let wrappedTransfer = new WrappedTransfer(
-    contextEventID(event).concat("-wrapped").concat(eventSuffix)
+    contextEventID(event).concat("-wrapped").concat(eventSuffix),
   );
   wrappedTransfer.domain = node;
   wrappedTransfer.blockNumber = event.block.number.toI32();
@@ -259,11 +272,13 @@ function applyOwnershipTransfer(
   wrappedTransfer.save();
 }
 
-export function handleUserRegistryTokenRegenerated(event: TokenRegeneratedEvent): void {
+export function handleUserRegistryTokenRegenerated(
+  event: TokenRegeneratedEvent,
+): void {
   moveRegistryChildToken(
     event.address,
     event.params.oldTokenId,
-    event.params.newTokenId
+    event.params.newTokenId,
   );
   if (!isActiveUserRegistry(event.address)) {
     return;
@@ -287,7 +302,9 @@ export function handleUserRegistryTokenRegenerated(event: TokenRegeneratedEvent)
   }
 }
 
-export function handleUserRegistrySubregistryUpdated(event: SubregistryUpdatedEvent): void {
+export function handleUserRegistrySubregistryUpdated(
+  event: SubregistryUpdatedEvent,
+): void {
   let child = loadRegistryChild(event.address, event.params.tokenId);
   if (child !== null) {
     child.subregistry = event.params.subregistry;
@@ -307,11 +324,13 @@ export function handleUserRegistrySubregistryUpdated(event: SubregistryUpdatedEv
     node,
     event.params.subregistry,
     event,
-    registryAncestors as string[]
+    registryAncestors as string[],
   );
 }
 
-export function handleUserRegistryLabelUnregistered(event: LabelUnregisteredEvent): void {
+export function handleUserRegistryLabelUnregistered(
+  event: LabelUnregisteredEvent,
+): void {
   let child = loadRegistryChild(event.address, event.params.tokenId);
   if (child !== null) {
     child.active = false;
@@ -339,7 +358,7 @@ export function handleUserRegistryLabelUnregistered(event: LabelUnregisteredEven
     mapping.domain,
     Address.fromString(EMPTY_ADDRESS),
     event,
-    registryAncestors as string[]
+    registryAncestors as string[],
   );
   let zeroAccount = createOrLoadAccount(EMPTY_ADDRESS);
   domain.owner = zeroAccount.id;

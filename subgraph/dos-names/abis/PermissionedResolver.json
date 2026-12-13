@@ -12,35 +12,6 @@
   },
   {
     "type": "function",
-    "name": "ABI",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      },
-      {
-        "name": "contentTypes",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "contentType",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "value",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "ROOT_RESOURCE",
     "inputs": [],
     "outputs": [
@@ -67,185 +38,6 @@
   },
   {
     "type": "function",
-    "name": "addr",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address payable"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "addr",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      },
-      {
-        "name": "coinType",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "addressBytes",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "authorizeAddrRoles",
-    "inputs": [
-      {
-        "name": "toName",
-        "type": "bytes",
-        "internalType": "bytes"
-      },
-      {
-        "name": "coinType",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "account",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "grant",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "updated",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "authorizeDataRoles",
-    "inputs": [
-      {
-        "name": "toName",
-        "type": "bytes",
-        "internalType": "bytes"
-      },
-      {
-        "name": "key",
-        "type": "string",
-        "internalType": "string"
-      },
-      {
-        "name": "account",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "grant",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "authorizeNameRoles",
-    "inputs": [
-      {
-        "name": "toName",
-        "type": "bytes",
-        "internalType": "bytes"
-      },
-      {
-        "name": "roleBitmap",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "account",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "grant",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "authorizeTextRoles",
-    "inputs": [
-      {
-        "name": "toName",
-        "type": "bytes",
-        "internalType": "bytes"
-      },
-      {
-        "name": "key",
-        "type": "string",
-        "internalType": "string"
-      },
-      {
-        "name": "account",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "grant",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
     "name": "canUpgradeFrom",
     "inputs": [
       {
@@ -265,78 +57,32 @@
   },
   {
     "type": "function",
-    "name": "clearRecords",
+    "name": "decodeSetter",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "contenthash",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
+        "name": "setter",
         "type": "bytes",
         "internalType": "bytes"
       }
     ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "data",
-    "inputs": [
+    "outputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "arg",
+        "type": "bytes",
+        "internalType": "bytes"
       },
       {
-        "name": "key",
-        "type": "string",
-        "internalType": "string"
-      }
-    ],
-    "outputs": [
+        "name": "resource",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
       {
-        "name": "",
-        "type": "bytes",
-        "internalType": "bytes"
+        "name": "roleBitmap",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "getAlias",
-    "inputs": [
-      {
-        "name": "fromName",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "toName",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "stateMutability": "view"
+    "stateMutability": "pure"
   },
   {
     "type": "function",
@@ -361,6 +107,38 @@
       },
       {
         "name": "mask",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getRecordCount",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getRecordId",
+    "inputs": [
+      {
+        "name": "node",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
         "type": "uint256",
         "internalType": "uint256"
       }
@@ -422,17 +200,17 @@
   },
   {
     "type": "function",
-    "name": "hasAddr",
+    "name": "grantSetterRoles",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "setter",
+        "type": "bytes",
+        "internalType": "bytes"
       },
       {
-        "name": "coinType",
-        "type": "uint256",
-        "internalType": "uint256"
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "outputs": [
@@ -442,7 +220,7 @@
         "internalType": "bool"
       }
     ],
-    "stateMutability": "view"
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -526,47 +304,30 @@
     "name": "initialize",
     "inputs": [
       {
-        "name": "admin",
-        "type": "address",
-        "internalType": "address"
+        "name": "grants",
+        "type": "tuple[]",
+        "internalType": "struct Grant[]",
+        "components": [
+          {
+            "name": "account",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "roleBitmap",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
       },
       {
-        "name": "roleBitmap",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "setters",
+        "name": "calls",
         "type": "bytes[]",
         "internalType": "bytes[]"
       }
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "interfaceImplementer",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      },
-      {
-        "name": "interfaceId",
-        "type": "bytes4",
-        "internalType": "bytes4"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "implementer",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -586,6 +347,71 @@
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "isOnlyAssignee",
+    "inputs": [
+      {
+        "name": "resource",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "roleBitmap",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "linkToNode",
+    "inputs": [
+      {
+        "name": "sourceName",
+        "type": "bytes",
+        "internalType": "bytes"
+      },
+      {
+        "name": "targetNode",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "linkToRecord",
+    "inputs": [
+      {
+        "name": "sourceName",
+        "type": "bytes",
+        "internalType": "bytes"
+      },
+      {
+        "name": "recordId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -632,25 +458,6 @@
   },
   {
     "type": "function",
-    "name": "name",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "string",
-        "internalType": "string"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "proxiableUUID",
     "inputs": [],
     "outputs": [
@@ -664,58 +471,15 @@
   },
   {
     "type": "function",
-    "name": "pubkey",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "x",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      },
-      {
-        "name": "y",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "recordVersions",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint64",
-        "internalType": "uint64"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "resolve",
     "inputs": [
       {
-        "name": "fromName",
+        "name": "name",
         "type": "bytes",
         "internalType": "bytes"
       },
       {
-        "name": "fromData",
+        "name": "data",
         "type": "bytes",
         "internalType": "bytes"
       }
@@ -756,7 +520,7 @@
         "internalType": "bool"
       }
     ],
-    "stateMutability": "pure"
+    "stateMutability": "nonpayable"
   },
   {
     "type": "function",
@@ -830,9 +594,9 @@
     "name": "setABI",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "name",
+        "type": "bytes",
+        "internalType": "bytes"
       },
       {
         "name": "contentType",
@@ -840,7 +604,7 @@
         "internalType": "uint256"
       },
       {
-        "name": "value",
+        "name": "data",
         "type": "bytes",
         "internalType": "bytes"
       }
@@ -850,12 +614,12 @@
   },
   {
     "type": "function",
-    "name": "setAddr",
+    "name": "setAddress",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "name",
+        "type": "bytes",
+        "internalType": "bytes"
       },
       {
         "name": "coinType",
@@ -873,48 +637,12 @@
   },
   {
     "type": "function",
-    "name": "setAddr",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      },
-      {
-        "name": "addr_",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "setAlias",
-    "inputs": [
-      {
-        "name": "fromName",
-        "type": "bytes",
-        "internalType": "bytes"
-      },
-      {
-        "name": "toName",
-        "type": "bytes",
-        "internalType": "bytes"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
     "name": "setContenthash",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "name",
+        "type": "bytes",
+        "internalType": "bytes"
       },
       {
         "name": "hash",
@@ -930,9 +658,9 @@
     "name": "setData",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "name",
+        "type": "bytes",
+        "internalType": "bytes"
       },
       {
         "name": "key",
@@ -953,9 +681,9 @@
     "name": "setInterface",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "name",
+        "type": "bytes",
+        "internalType": "bytes"
       },
       {
         "name": "interfaceId",
@@ -976,37 +704,14 @@
     "name": "setName",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "name",
+        "type": "bytes",
+        "internalType": "bytes"
       },
       {
-        "name": "primary",
+        "name": "primaryName",
         "type": "string",
         "internalType": "string"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "setPubkey",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      },
-      {
-        "name": "x",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      },
-      {
-        "name": "y",
-        "type": "bytes32",
-        "internalType": "bytes32"
       }
     ],
     "outputs": [],
@@ -1017,9 +722,9 @@
     "name": "setText",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
+        "name": "name",
+        "type": "bytes",
+        "internalType": "bytes"
       },
       {
         "name": "key",
@@ -1075,30 +780,6 @@
   },
   {
     "type": "function",
-    "name": "text",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "internalType": "bytes32"
-      },
-      {
-        "name": "key",
-        "type": "string",
-        "internalType": "string"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "string",
-        "internalType": "string"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "upgradeToAndCall",
     "inputs": [
       {
@@ -1117,13 +798,13 @@
   },
   {
     "type": "event",
-    "name": "ABIChanged",
+    "name": "ABIUpdated",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
+        "name": "recordId",
+        "type": "uint256",
         "indexed": true,
-        "internalType": "bytes32"
+        "internalType": "uint256"
       },
       {
         "name": "contentType",
@@ -1136,32 +817,13 @@
   },
   {
     "type": "event",
-    "name": "AddrChanged",
+    "name": "AddressUpdated",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
+        "name": "recordId",
+        "type": "uint256",
         "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "a",
-        "type": "address",
-        "indexed": false,
-        "internalType": "address"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "AddressChanged",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
+        "internalType": "uint256"
       },
       {
         "name": "coinType",
@@ -1170,7 +832,7 @@
         "internalType": "uint256"
       },
       {
-        "name": "newAddress",
+        "name": "addressBytes",
         "type": "bytes",
         "indexed": false,
         "internalType": "bytes"
@@ -1180,44 +842,26 @@
   },
   {
     "type": "event",
-    "name": "AliasChanged",
+    "name": "Cleared",
     "inputs": [
       {
-        "name": "indexedFromName",
-        "type": "bytes",
+        "name": "recordId",
+        "type": "uint256",
         "indexed": true,
-        "internalType": "bytes"
-      },
-      {
-        "name": "indexedToName",
-        "type": "bytes",
-        "indexed": true,
-        "internalType": "bytes"
-      },
-      {
-        "name": "fromName",
-        "type": "bytes",
-        "indexed": false,
-        "internalType": "bytes"
-      },
-      {
-        "name": "toName",
-        "type": "bytes",
-        "indexed": false,
-        "internalType": "bytes"
+        "internalType": "uint256"
       }
     ],
     "anonymous": false
   },
   {
     "type": "event",
-    "name": "ContenthashChanged",
+    "name": "ContenthashUpdated",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
+        "name": "recordId",
+        "type": "uint256",
         "indexed": true,
-        "internalType": "bytes32"
+        "internalType": "uint256"
       },
       {
         "name": "hash",
@@ -1230,16 +874,16 @@
   },
   {
     "type": "event",
-    "name": "DataChanged",
+    "name": "DataUpdated",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
+        "name": "recordId",
+        "type": "uint256",
         "indexed": true,
-        "internalType": "bytes32"
+        "internalType": "uint256"
       },
       {
-        "name": "indexedKey",
+        "name": "keyHash",
         "type": "string",
         "indexed": true,
         "internalType": "string"
@@ -1251,9 +895,9 @@
         "internalType": "string"
       },
       {
-        "name": "indexedData",
+        "name": "value",
         "type": "bytes",
-        "indexed": true,
+        "indexed": false,
         "internalType": "bytes"
       }
     ],
@@ -1305,16 +949,16 @@
   },
   {
     "type": "event",
-    "name": "InterfaceChanged",
+    "name": "InterfaceUpdated",
     "inputs": [
       {
-        "name": "node",
-        "type": "bytes32",
+        "name": "recordId",
+        "type": "uint256",
         "indexed": true,
-        "internalType": "bytes32"
+        "internalType": "uint256"
       },
       {
-        "name": "interfaceID",
+        "name": "interfaceId",
         "type": "bytes4",
         "indexed": true,
         "internalType": "bytes4"
@@ -1330,8 +974,14 @@
   },
   {
     "type": "event",
-    "name": "NameChanged",
+    "name": "Linked",
     "inputs": [
+      {
+        "name": "recordId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
       {
         "name": "node",
         "type": "bytes32",
@@ -1340,6 +990,25 @@
       },
       {
         "name": "name",
+        "type": "bytes",
+        "indexed": false,
+        "internalType": "bytes"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "NameUpdated",
+    "inputs": [
+      {
+        "name": "recordId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "primaryName",
         "type": "string",
         "indexed": false,
         "internalType": "string"
@@ -1349,7 +1018,13 @@
   },
   {
     "type": "event",
-    "name": "NamedAddrResource",
+    "name": "ResolverCreated",
+    "inputs": [],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ResourceArgument",
     "inputs": [
       {
         "name": "resource",
@@ -1358,138 +1033,26 @@
         "internalType": "uint256"
       },
       {
-        "name": "name",
+        "name": "arg",
         "type": "bytes",
         "indexed": false,
         "internalType": "bytes"
-      },
-      {
-        "name": "coinType",
-        "type": "uint256",
-        "indexed": true,
-        "internalType": "uint256"
       }
     ],
     "anonymous": false
   },
   {
     "type": "event",
-    "name": "NamedDataResource",
+    "name": "TextUpdated",
     "inputs": [
       {
-        "name": "resource",
+        "name": "recordId",
         "type": "uint256",
         "indexed": true,
         "internalType": "uint256"
-      },
-      {
-        "name": "name",
-        "type": "bytes",
-        "indexed": false,
-        "internalType": "bytes"
       },
       {
         "name": "keyHash",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "key",
-        "type": "string",
-        "indexed": false,
-        "internalType": "string"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "NamedResource",
-    "inputs": [
-      {
-        "name": "resource",
-        "type": "uint256",
-        "indexed": true,
-        "internalType": "uint256"
-      },
-      {
-        "name": "name",
-        "type": "bytes",
-        "indexed": false,
-        "internalType": "bytes"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "NamedTextResource",
-    "inputs": [
-      {
-        "name": "resource",
-        "type": "uint256",
-        "indexed": true,
-        "internalType": "uint256"
-      },
-      {
-        "name": "name",
-        "type": "bytes",
-        "indexed": false,
-        "internalType": "bytes"
-      },
-      {
-        "name": "keyHash",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "key",
-        "type": "string",
-        "indexed": false,
-        "internalType": "string"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "PubkeyChanged",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "x",
-        "type": "bytes32",
-        "indexed": false,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "y",
-        "type": "bytes32",
-        "indexed": false,
-        "internalType": "bytes32"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "TextChanged",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "indexedKey",
         "type": "string",
         "indexed": true,
         "internalType": "string"
@@ -1518,25 +1081,6 @@
         "type": "address",
         "indexed": true,
         "internalType": "address"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "VersionChanged",
-    "inputs": [
-      {
-        "name": "node",
-        "type": "bytes32",
-        "indexed": true,
-        "internalType": "bytes32"
-      },
-      {
-        "name": "newVersion",
-        "type": "uint64",
-        "indexed": false,
-        "internalType": "uint64"
       }
     ],
     "anonymous": false
@@ -1725,6 +1269,11 @@
   {
     "type": "error",
     "name": "InvalidInitialization",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InvalidRecord",
     "inputs": []
   },
   {
