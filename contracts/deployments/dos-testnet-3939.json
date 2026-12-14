@@ -1,54 +1,256 @@
 {
   "environment": "dos-testnet",
+  "network": "DOS Chain Testnet",
   "chainId": 3939,
-  "deploymentBlock": 120,
-  "finalDeploymentBlock": 166,
-  "deployedAt": "2026-08-12T15:49:48Z",
-  "deployer": "0x99999e454138f6be73E2bE82c890bc5765749999",
+  "subnetId": "2XDEZGokdvMVSKxSGXBZNGHnmchJHdK74eTtBCqaQgw4G56DoS",
+  "blockchainId": "JASJZyVTWR7aviy4eY5yE8AVfdXtH33c1AinvzhLcVBARhcm9",
+  "genesisHash": "0x36f98b2e8b3084d57efc46622a065c2a96ed51aca86ac229bce998be6b8abd2c",
+  "rpc": "https://test.doschain.com/ext/bc/JASJZyVTWR7aviy4eY5yE8AVfdXtH33c1AinvzhLcVBARhcm9/rpc",
+  "explorer": "https://test.doscan.io",
+  "deploymentBlock": 352,
+  "finalDeploymentBlock": 374,
+  "deployedAt": "2026-12-14",
+  "status": "deployed-and-verified",
+  "source": {
+    "repository": "https://github.com/DOS/DOS-Names-Contracts",
+    "branch": "dos",
+    "commit": "c6f16ac6089cdb553342e1765786c626812bb9fb",
+    "version": "v2.0.2",
+    "auditTag": "post-audit-2",
+    "script": "script/foundry/DeployDOSTestnet.s.sol:DeployDOSTestnet",
+    "compiler": "v0.8.25+commit.b61c2a91"
+  },
+  "deployer": "0x99999363aB400cd557E7E008a89D1235f1E99999",
   "owner": "0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD",
+  "soleAdmin": "0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD",
   "beneficiary": "0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD",
+  "handoffVerified": true,
   "smokeName": "bens-smoke.dos",
-  "smokeResolvedAddress": "0x99999e454138f6be73E2bE82c890bc5765749999",
+  "smokeResolvedAddress": "0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD",
+  "verification": {
+    "explorer": "https://test.doscan.io",
+    "method": "blockscout-v2-standard-input",
+    "endpoint": "https://test.doscan.io/api/v2/smart-contracts/{address}/verification/via/standard-input",
+    "verifiedCount": 16,
+    "totalCount": 16,
+    "note": "All 16 top-level CREATE contracts verified on test.doscan.io. Two internal factory-created contracts (UUPSProxyLogic created inside VerifiableFactory constructor and smokeResolver CREATE2 proxy) are recorded below for completeness."
+  },
   "transactions": {
-    "first": "0xc0f8e5390dab49911ce5f0f4c0a035e3251033c7d502f3db2632e389ef3ab599",
-    "last": "0xa3f4e38ec91c8db369df6afa40eea3e28f73a858e3a4c1bbceca3a60b38e6d0a",
-    "count": 47
+    "first": "0x442e88a478dd00d79c11e7628aa02d4af92dfc828167b56540b43cb14601d209",
+    "last": "0x46a5a2495d6b944cb3f315ca4a4d71d48ae05806d42dbb9f3d1a1772984a674f"
   },
   "contracts": {
-    "wrappedDOS": "0x4bb2dcea9e18604741287a12d87abd9de793e3f4",
-    "contractNamerImplementation": "0xdd20fc2290cf664eccd3414799a9f024bdea531c",
-    "contractNamer": "0x64A04D812cdc62971f7E446E15a53c3C57f11418",
-    "verifiableFactory": "0xC9A8C00499Ef4f20Fffad7114C0eFfE8E766FE11",
-    "labelStore": "0x57C06ec4a92eC4eEB7c4eaFaBfBc64661483f3Bb",
-    "rootRegistry": "0x0dC5af261429d661BbF4903AbB79049a0713e04B",
-    "dosRegistry": "0x95366f1E44532F50c022aEefF708F424b7854173",
-    "reverseRegistry": "0x4d5429C2c0EE50b903407F44F8A21d20CAAcB475",
-    "priceOracle": "0x2eE958BcF29d140cdf64ad767f32E2554B0CCfa6",
-    "dosRegistrar": "0x4E5B48aC8B221aAF8cFF070671CB6Eeea2122b5c",
-    "permissionedResolverImplementation": "0x7C320eF16DE9CDD1BB9591AACF38c4c26f391e25",
-    "userRegistryImplementation": "0x440F74b09DfD3a848a9168d7d73784bCC03eF590",
-    "gatewayProvider": "0xEc7dFA7Dd3C7882d8716782689cE85e1Ccf9C68c",
-    "universalResolver": "0xbd0f96e3E8510a1bb806cAA9836fc76dfb1a5c47",
-    "reverseRegistrar": "0xD445f533aeC6E8BAE185f9903943e7B2E655472e",
-    "smokeResolver": "0xf2de697266073C4ba4D546d4305c228BBF5B1813"
+    "wrappedDOS": "0xE50e053bD725eFb03ECF1A921AC60AB817886D8d",
+    "contractNamerImplementation": "0x2ebE8c7E88269f216E75A0876c6D2e3409FA0149",
+    "contractNamer": "0x456CaFDA5cf8394ae41F7B3CDD0d5C5650140BA7",
+    "verifiableFactory": "0x9f1C926d54795107bA57daECAA3e758a95Ad3e75",
+    "uupsProxyLogic": "0x73dfB2135A8e110AA25Aa67c4143F7EdfD34c8D6",
+    "labelStore": "0x91ECfdb625fe6106a6d4ee9083D5b7dE0e5aa82c",
+    "rootRegistry": "0x6a5F48b40ab8d7A080C7a04A57F72cebc55700dE",
+    "dosRegistry": "0x9b3d578C4Bf63461EF1Fbc582da9eD77a0d42b67",
+    "reverseRegistry": "0xaf6b1F9EC98e9CEDCd7Bc8372207103Bf4e70387",
+    "priceOracle": "0x055e4419Aec2c959DD3020975507F0CE487D8b22",
+    "dosRegistrar": "0xF63f6A473008c115BB8F5ea31590F55fC4AEad7f",
+    "permissionedResolverImplementation": "0x3079E0A15F4eEc5D83ac6F3284f7E43fCe1794A2",
+    "permissionedAddressSet": "0x8CE1851611b4CbA497930BDF4D2DDa9dB60a38AB",
+    "userRegistryImplementation": "0x2ce8d34699Abb7E93aB1563a979811699053360A",
+    "gatewayProvider": "0x87AfBb8a34279bbD2C283e2a43dc1740B21cEfdB",
+    "universalResolver": "0x25b1Dc5d16679779A65231a918710a22eC256782",
+    "reverseRegistrar": "0x9fD90D6C0E3976d90812591d96a57395216b8201",
+    "smokeResolver": "0xEF4ea865c80b212d5cF3eBcF2D80c797A05c3e63"
   },
-  "domainPolicy": {
-    "deployedAt": "2026-10-21",
-    "deploymentBlock": 177,
-    "finalDeploymentBlock": 181,
-    "admin": "0x99999e454138f6be73E2bE82c890bc5765749999",
-    "adminGrantTransaction": "0x467cec3cdaef51dde39dfff02baf99d19f7d2dbfe6208a8be058fe387a02a6f8",
-    "voucherSigner": "0x257958FF376B6C340ea2BDFCCc8e7d6420Fbb5f4",
-    "minimumScore": 20,
-    "policy": "0xBF613B2c72E9595204767AD9f6c0b47834Ccd3a2",
-    "registrar": "0xb4A8DbcA69b2FB8d57049c28c4c7e10a77197785",
-    "retiredRegistrar": "0x4E5B48aC8B221aAF8cFF070671CB6Eeea2122b5c",
-    "transactions": [
-      "0x3b85bc4b5597fa037159dc8f029fe5c6630a4d38379c30b2b60eb525952bdb43",
-      "0x383629c325cafc23db749b00218351be30376bda13c9957a4fbbf5d56868a29f",
-      "0xbcf971d1ed48aff55ab0e98326f4e21468944320d4b36c17a5a1718d5429633d",
-      "0xe5fb969213435a87df1d3a479ca83e0997c8ebcbcc4e4136a9afb2c810087f36",
-      "0x65e71e8d9bbb6cc27a40ad94a28f69baf61d07a677aa6ac6eefcbd2178b18184"
+  "contractDetails": {
+    "WrappedDOS": {
+      "address": "0xE50e053bD725eFb03ECF1A921AC60AB817886D8d",
+      "txHash": "0x442e88a478dd00d79c11e7628aa02d4af92dfc828167b56540b43cb14601d209",
+      "blockNumber": 352,
+      "verified": true
+    },
+    "ContractNamer": {
+      "implementation": {
+        "address": "0x2ebE8c7E88269f216E75A0876c6D2e3409FA0149",
+        "txHash": "0x451f509ed99d2a8ebe10fd0bb7acab6c5d668eb076a62b109f2fd037f5919024",
+        "blockNumber": 353,
+        "verified": true
+      },
+      "proxy": {
+        "address": "0x456CaFDA5cf8394ae41F7B3CDD0d5C5650140BA7",
+        "txHash": "0x4e5aee723fee52c93704102e3fff110add05febeef57ee800e51d1bd2a5c80ea",
+        "blockNumber": 354,
+        "proxyType": "eip1967",
+        "verified": true
+      }
+    },
+    "VerifiableFactory": {
+      "address": "0x9f1C926d54795107bA57daECAA3e758a95Ad3e75",
+      "txHash": "0x91141f1ae773db8688342dd250b891cbfbd0ad8c9f6013d00b8314fd63c9b82a",
+      "blockNumber": 355,
+      "verified": true,
+      "uupsProxyLogic": {
+        "address": "0x73dfB2135A8e110AA25Aa67c4143F7EdfD34c8D6",
+        "creationType": "internal-create",
+        "blockNumber": 355,
+        "verified": false
+      }
+    },
+    "LabelStore": {
+      "address": "0x91ECfdb625fe6106a6d4ee9083D5b7dE0e5aa82c",
+      "txHash": "0x3b8961aff46450b7c69490a34be934ec76f2ff9769ae7064c6f7c20e65be3aee",
+      "blockNumber": 356,
+      "verified": true
+    },
+    "rootRegistry": {
+      "contractName": "PermissionedRegistry",
+      "address": "0x6a5F48b40ab8d7A080C7a04A57F72cebc55700dE",
+      "txHash": "0x8f53f062f1dbc68e098fcbde25d37a38eeeba24c29977551afea9a5d9ea8e9a4",
+      "blockNumber": 357,
+      "verified": true
+    },
+    "dosRegistry": {
+      "contractName": "PermissionedRegistry",
+      "address": "0x9b3d578C4Bf63461EF1Fbc582da9eD77a0d42b67",
+      "txHash": "0x64fe720f0fa40750c23e77dfc9ecc90188fc9f5fb9c3fd7d023ec57ea986e600",
+      "blockNumber": 358,
+      "verified": true
+    },
+    "reverseRegistry": {
+      "contractName": "PermissionedRegistry",
+      "address": "0xaf6b1F9EC98e9CEDCd7Bc8372207103Bf4e70387",
+      "txHash": "0x2ea2196764200122ad2cc2cd9fcd31357228135e6d6b8c01e850364e9fbb0932",
+      "blockNumber": 359,
+      "verified": true
+    },
+    "StandardRentPriceOracle": {
+      "address": "0x055e4419Aec2c959DD3020975507F0CE487D8b22",
+      "txHash": "0x54bb7e70b6fa4ac57bab44fb09b07bd8335e29d5db33c1971b092561bdae7052",
+      "blockNumber": 364,
+      "verified": true
+    },
+    "DOSRegistrar": {
+      "address": "0xF63f6A473008c115BB8F5ea31590F55fC4AEad7f",
+      "txHash": "0x11abe964c6f12eb580bea76dcaaa377d23caacd4143077f6111f934a466aa54a",
+      "blockNumber": 365,
+      "verified": true
+    },
+    "PermissionedResolver": {
+      "address": "0x3079E0A15F4eEc5D83ac6F3284f7E43fCe1794A2",
+      "txHash": "0x2951a47cbec863834116d4fb6867305049810a7735f8aaca58f10a69840cb806",
+      "blockNumber": 367,
+      "verified": true
+    },
+    "PermissionedAddressSet": {
+      "address": "0x8CE1851611b4CbA497930BDF4D2DDa9dB60a38AB",
+      "txHash": "0x932bb9425f98059b58d114cecc64cec9b61b97b0c81ee5a6a21bc5c3068bc442",
+      "blockNumber": 368,
+      "verified": true
+    },
+    "UserRegistry": {
+      "address": "0x2ce8d34699Abb7E93aB1563a979811699053360A",
+      "txHash": "0xa6f8cfc2b6fee72610415e9d797d952a5a15a51443b923569c8ffe0a45219b76",
+      "blockNumber": 369,
+      "verified": true
+    },
+    "GatewayProvider": {
+      "address": "0x87AfBb8a34279bbD2C283e2a43dc1740B21cEfdB",
+      "txHash": "0x07e2bc46d00ed16dbe345fd807ffd3a608ca17c8646db98e9c84104e87a90407",
+      "blockNumber": 370,
+      "verified": true
+    },
+    "UniversalResolverV2": {
+      "address": "0x25b1Dc5d16679779A65231a918710a22eC256782",
+      "txHash": "0x4f4f207796359b36d5735ebbe3c511494b25c3f8acd3584c7287e18af5c86a9d",
+      "blockNumber": 371,
+      "verified": true
+    },
+    "L2ReverseRegistrar": {
+      "address": "0x9fD90D6C0E3976d90812591d96a57395216b8201",
+      "txHash": "0x7faff48f8e83bdae55b4617a540d00afed4c4d2e75412bc1c1cc2ac25d4210f4",
+      "blockNumber": 372,
+      "verified": true
+    },
+    "smokeResolver": {
+      "contractName": "PermissionedResolverProxy (VerifiableFactory CREATE2)",
+      "address": "0xEF4ea865c80b212d5cF3eBcF2D80c797A05c3e63",
+      "txHash": "0x46a5a2495d6b944cb3f315ca4a4d71d48ae05806d42dbb9f3d1a1772984a674f",
+      "blockNumber": 374,
+      "implementation": "0x3079E0A15F4eEc5D83ac6F3284f7E43fCe1794A2",
+      "creationType": "verifiable-factory-create2",
+      "verified": false
+    }
+  },
+  "postDeployInvariants": {
+    "bensSmokeName": "bens-smoke.dos",
+    "bensSmokeStatus": 2,
+    "bensSmokeExpiry": 2112593392,
+    "bensSmokeOwner": "0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD",
+    "bensSmokeResolver": "0xEF4ea865c80b212d5cF3eBcF2D80c797A05c3e63",
+    "dosRegistrarRolesOnDosRegistry": "65537",
+    "soleAdminRolesOnDosRegistry": "452312848583266388373324183574235730989896496894242753832103786389058879744",
+    "deployerRolesOnDosRegistry": "0",
+    "retiredDeployerRolesOnDosRegistry": "0",
+    "universalResolverFindResolverOk": true
+  },
+  "followUp": {
+    "status": "optional-ledger-policy-cutover-pending",
+    "ledgerAddress": "0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD",
+    "requiredLedgerConfirmations": 6,
+    "steps": [
+      "Step B (5 Ledger taps): Broadcast DeployDOSDomainPolicyTestnet.s.sol to deploy DosDomainPolicy + DOSPolicyRegistrar against dosRegistry 0x9b3d578C4Bf63461EF1Fbc582da9eD77a0d42b67 and rotate ROLE_REGISTRAR | ROLE_RENEW from open DOSRegistrar 0xF63f6A473008c115BB8F5ea31590F55fC4AEad7f.",
+      "Step C (permissionless via Wallet 99999): Wrap 10 DOS on WrappedDOS 0xE50e053bD725eFb03ECF1A921AC60AB817886D8d and transfer subsidy to new DosDomainPolicy.",
+      "Step D (1 Ledger tap): Revoke ROLE_REGISTRAR | ROLE_RENEW (65537) from retired 0xb4A8DbcA69b2FB8d57049c28c4c7e10a77197785 on retired registry 0x95366f1E44532F50c022aEefF708F424b7854173."
     ]
+  },
+  "retired20260812": {
+    "note": "Legacy pre-v2.0.2 Testnet deployment retained strictly for audit trail; legacyDomainPolicy remains paused.",
+    "deploymentBlock": 120,
+    "finalDeploymentBlock": 166,
+    "deployedAt": "2026-08-12T15:49:48Z",
+    "deployer": "0x99999e454138f6be73E2bE82c890bc5765749999",
+    "owner": "0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD",
+    "beneficiary": "0x310Bc061214ee89aF5CfB28a6ebF96c5436fa3CD",
+    "smokeName": "bens-smoke.dos",
+    "smokeResolvedAddress": "0x99999e454138f6be73E2bE82c890bc5765749999",
+    "transactions": {
+      "first": "0xc0f8e5390dab49911ce5f0f4c0a035e3251033c7d502f3db2632e389ef3ab599",
+      "last": "0xa3f4e38ec91c8db369df6afa40eea3e28f73a858e3a4c1bbceca3a60b38e6d0a",
+      "count": 47
+    },
+    "contracts": {
+      "wrappedDOS": "0x4bb2dcea9e18604741287a12d87abd9de793e3f4",
+      "contractNamerImplementation": "0xdd20fc2290cf664eccd3414799a9f024bdea531c",
+      "contractNamer": "0x64A04D812cdc62971f7E446E15a53c3C57f11418",
+      "verifiableFactory": "0xC9A8C00499Ef4f20Fffad7114C0eFfE8E766FE11",
+      "labelStore": "0x57C06ec4a92eC4eEB7c4eaFaBfBc64661483f3Bb",
+      "rootRegistry": "0x0dC5af261429d661BbF4903AbB79049a0713e04B",
+      "dosRegistry": "0x95366f1E44532F50c022aEefF708F424b7854173",
+      "reverseRegistry": "0x4d5429C2c0EE50b903407F44F8A21d20CAAcB475",
+      "priceOracle": "0x2eE958BcF29d140cdf64ad767f32E2554B0CCfa6",
+      "dosRegistrar": "0x4E5B48aC8B221aAF8cFF070671CB6Eeea2122b5c",
+      "permissionedResolverImplementation": "0x7C320eF16DE9CDD1BB9591AACF38c4c26f391e25",
+      "userRegistryImplementation": "0x440F74b09DfD3a848a9168d7d73784bCC03eF590",
+      "gatewayProvider": "0xEc7dFA7Dd3C7882d8716782689cE85e1Ccf9C68c",
+      "universalResolver": "0xbd0f96e3E8510a1bb806cAA9836fc76dfb1a5c47",
+      "reverseRegistrar": "0xD445f533aeC6E8BAE185f9903943e7B2E655472e",
+      "smokeResolver": "0xf2de697266073C4ba4D546d4305c228BBF5B1813"
+    },
+    "domainPolicy": {
+      "deployedAt": "2026-10-21",
+      "deploymentBlock": 177,
+      "finalDeploymentBlock": 181,
+      "admin": "0x99999e454138f6be73E2bE82c890bc5765749999",
+      "adminGrantTransaction": "0x467cec3cdaef51dde39dfff02baf99d19f7d2dbfe6208a8be058fe387a02a6f8",
+      "voucherSigner": "0x257958FF376B6C340ea2BDFCCc8e7d6420Fbb5f4",
+      "minimumScore": 20,
+      "policy": "0xBF613B2c72E9595204767AD9f6c0b47834Ccd3a2",
+      "registrar": "0xb4A8DbcA69b2FB8d57049c28c4c7e10a77197785",
+      "retiredRegistrar": "0x4E5B48aC8B221aAF8cFF070671CB6Eeea2122b5c",
+      "transactions": [
+        "0x3b85bc4b5597fa037159dc8f029fe5c6630a4d38379c30b2b60eb525952bdb43",
+        "0x383629c325cafc23db749b00218351be30376bda13c9957a4fbbf5d56868a29f",
+        "0xbcf971d1ed48aff55ab0e98326f4e21468944320d4b36c17a5a1718d5429633d",
+        "0xe5fb969213435a87df1d3a479ca83e0997c8ebcbcc4e4136a9afb2c810087f36",
+        "0x65e71e8d9bbb6cc27a40ad94a28f69baf61d07a677aa6ac6eefcbd2178b18184"
+      ]
+    }
   }
 }
